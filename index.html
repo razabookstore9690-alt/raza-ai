@@ -1,0 +1,1371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BOSS DD-3 Digital Delay – Professional Live Echo Studio</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;800;900&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root { --boss-blue:#0072bc; --boss-knob-blue:#0082d1; --boss-knob-blue-hi:#34adfa; }
+    * { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+    .hidden { display:none !important; }
+    html, body { margin:0; padding:0; background-color:#0b0d10; color:#f1f5f9; font-family:'Inter',sans-serif; overflow-x:hidden; min-height:100vh; }
+    button, [role="button"], input, select, label { touch-action:manipulation; cursor:pointer; }
+    ::-webkit-scrollbar { width:5px; height:5px; }
+    ::-webkit-scrollbar-track { background:#13161b; }
+    ::-webkit-scrollbar-thumb { background:#334155; border-radius:9999px; }
+
+    .dd3-stage { display:flex; justify-content:center; align-items:center; padding:10px 16px 20px 16px; position:relative; user-select:none; -webkit-user-select:none; }
+    .dd3-pedal-wrapper { position:relative; width:100%; max-width:352px; filter:drop-shadow(0 26px 34px rgba(0,0,0,.85)) drop-shadow(0 6px 12px rgba(0,0,0,.65)); }
+    .dd3-jack { position:absolute; width:13px; height:36px; background:linear-gradient(180deg,#646a73 0%,#f1f5f9 25%,#949ba4 50%,#e2e8f0 78%,#475569 100%); border:1px solid #334155; z-index:1; box-shadow:0 3px 6px rgba(0,0,0,.65); }
+    .dd3-jack-washer { position:absolute; width:5px; height:42px; background:linear-gradient(180deg,#475569,#cbd5e1,#334155); top:-3px; }
+    .dd3-jack.left-output { left:-12px; top:244px; border-radius:4px 0 0 4px; }
+    .dd3-jack.left-output .dd3-jack-washer { right:0; }
+    .dd3-jack.right-input { right:-12px; top:244px; border-radius:0 4px 4px 0; }
+    .dd3-jack.right-input .dd3-jack-washer { left:0; }
+    .dd3-jack.right-direct { right:-12px; top:314px; border-radius:0 4px 4px 0; }
+    .dd3-jack.right-direct .dd3-jack-washer { left:0; }
+
+    .dd3-thumbscrew-assembly { position:relative; width:68px; height:22px; margin:-2px auto 0 auto; display:flex; flex-direction:column; align-items:center; z-index:2; }
+    .dd3-thumbscrew-collar { width:44px; height:5px; background:linear-gradient(90deg,#525860,#d8dde3,#6e757e); border-radius:0 0 3px 3px; }
+    .dd3-thumbscrew-knob { width:56px; height:16px; border-radius:2px 2px 5px 5px; background:repeating-linear-gradient(90deg,#18191b 0px,#18191b 2px,#4e535a 2.5px,#222428 4px); border:1px solid #0f1012; box-shadow:inset 0 2px 2px rgba(255,255,255,.22),0 4px 8px rgba(0,0,0,.7); }
+
+    .dd3-chassis { position:relative; z-index:5; border-radius:16px 16px 18px 18px;
+      background: radial-gradient(ellipse at 30% 15%,rgba(255,255,255,.48) 0%,transparent 55%), repeating-linear-gradient(90deg,rgba(255,255,255,.03) 0px,rgba(0,0,0,.025) 1px,rgba(255,255,255,.02) 2px), linear-gradient(165deg,#eceff2 0%,#d5d9df 38%,#c3c8d0 72%,#b0b6c0 100%);
+      padding:10px 10px 14px 10px; border:1.5px solid #f8fafc;
+      box-shadow: inset 0 2px 3px rgba(255,255,255,.9), inset 0 -4px 8px rgba(45,52,62,.55), inset 3px 0 6px rgba(255,255,255,.45), inset -3px 0 6px rgba(55,62,72,.45);
+      transition:background .25s ease, border-color .25s ease; }
+    .dd3-chassis.finish-cream { background:linear-gradient(165deg,#f6f1e1 0%,#ebe2c8 48%,#d9ceb0 100%); border-color:#fffbeb; }
+    .dd3-chassis.finish-emerald { background:linear-gradient(165deg,#15803d 0%,#14532d 50%,#052e16 100%); border-color:#facc15; }
+    .dd3-chassis.finish-emerald .dd3-io-label, .dd3-chassis.finish-emerald .dd3-title-main, .dd3-chassis.finish-emerald .dd3-title-sub { color:#facc15; text-shadow:0 1px 2px rgba(0,0,0,.85); }
+    .dd3-chassis.finish-black { background:linear-gradient(165deg,#27272a 0%,#18181b 55%,#09090b 100%); border-color:#52525b; }
+    .dd3-chassis.finish-black .dd3-io-label, .dd3-chassis.finish-black .dd3-title-main, .dd3-chassis.finish-black .dd3-title-sub { color:#38bdf8; text-shadow:0 1px 2px rgba(0,0,0,.9); }
+    .dd3-chassis.finish-ivory { background:linear-gradient(165deg,#ffffff 0%,#f1f5f9 50%,#e2e8f0 100%); border-color:#ffffff; }
+
+    body.ui-light { background-color:#f1f5f9; color:#0f172a; }
+    body.ui-light header { background-color:rgba(255,255,255,.96); border-color:#cbd5e1; }
+    body.ui-light .studio-card { background-color:#ffffff !important; border-color:#cbd5e1 !important; color:#0f172a !important; }
+    body.ui-light .studio-subcard { background-color:#f8fafc !important; border-color:#e2e8f0 !important; color:#1e293b !important; }
+    body.ui-light .studio-card .text-white, body.ui-light .studio-card h2, body.ui-light .studio-card h3 { color:#0f172a; }
+
+    .dd3-control-plate { position:relative; background:radial-gradient(circle at 50% 0%,#26292e 0%,#151619 65%,#0e0f11 100%); border-radius:10px 10px 6px 6px; padding:10px 8px 14px 8px; border:2px solid #8a9099; box-shadow:inset 0 3px 10px rgba(0,0,0,.95), inset 0 -1px 2px rgba(255,255,255,.14), 0 1px 0 rgba(255,255,255,.75); }
+    .dd3-seg-meter { position:absolute; top:9px; left:9px; display:flex; flex-direction:column; gap:2.5px; z-index:8; }
+    .dd3-seg-row { display:flex; align-items:center; gap:3px; }
+    .dd3-seg-tag { font-family:'JetBrains Mono',monospace; font-size:7px; font-weight:800; color:#94a3b8; width:15px; }
+    .dd3-seg-cells { display:flex; gap:1.5px; }
+    .dd3-seg-cell { width:4.5px; height:5px; border-radius:1px; background:#1e293b; transition:background .05s ease; }
+    .dd3-seg-cell.lit-green { background:#22c55e; box-shadow:0 0 4px #22c55e; }
+    .dd3-seg-cell.lit-amber { background:#f59e0b; box-shadow:0 0 4px #f59e0b; }
+    .dd3-seg-cell.lit-red { background:#ef4444; box-shadow:0 0 5px #ef4444; }
+
+    .dd3-check-section { display:flex; flex-direction:column; align-items:center; margin-bottom:2px; position:relative; z-index:6; }
+    .dd3-check-text { font-weight:800; font-size:11px; letter-spacing:.08em; color:#f1f5f9; line-height:1; margin-bottom:5px; }
+    .dd3-led-bezel { width:16px; height:16px; border-radius:50%; background:radial-gradient(circle,#090a0c 55%,#373c44 100%); display:flex; align-items:center; justify-content:center; box-shadow:inset 0 2px 3px rgba(0,0,0,.9), 0 1px 1px rgba(255,255,255,.2); }
+    .dd3-led { width:11px; height:11px; border-radius:50%; transition:all .08s ease-out; position:relative; }
+    .dd3-led::after { content:''; position:absolute; top:2px; left:2.5px; width:3.5px; height:2.5px; border-radius:50%; background:rgba(255,255,255,.78); }
+    .dd3-led.state-off { background:radial-gradient(circle at 38% 35%,#ff8585 0%,#ef2323 48%,#8f0909 100%); box-shadow:0 0 9px rgba(239,35,35,.9), 0 0 20px rgba(239,35,35,.6); }
+    .dd3-led.state-on { background:radial-gradient(circle at 38% 35%,#86efac 0%,#10b981 45%,#047857 100%); box-shadow:0 0 11px rgba(16,185,129,.95), 0 0 24px rgba(16,185,129,.75); }
+
+    .dd3-mode-lines-svg { position:absolute; top:4px; right:6px; width:138px; height:62px; pointer-events:none; z-index:4; }
+    .dd3-knobs-row { display:grid; grid-template-columns:repeat(4,1fr); gap:4px; margin-top:10px; position:relative; z-index:5; }
+    .dd3-knob-col { display:flex; flex-direction:column; align-items:center; position:relative; }
+    .dd3-knob-label { font-weight:800; font-size:11px; letter-spacing:.03em; color:#f8fafc; margin-bottom:6px; text-align:center; white-space:nowrap; }
+    .boss-knob-touch { width:64px; height:64px; display:flex; align-items:center; justify-content:center; cursor:grab; touch-action:none; position:relative; outline:none; }
+    .boss-knob-touch:active { cursor:grabbing; }
+    .boss-knob-touch:focus-visible .boss-knob-skirt { box-shadow:0 0 0 2px #38bdf8, 0 7px 12px rgba(0,0,0,.85); }
+    .boss-knob-skirt { width:58px; height:58px; border-radius:50%; background:repeating-conic-gradient(from 0deg,#101113 0deg 8deg,#2e3238 8deg 14deg,#090a0b 14deg 20deg); box-shadow:0 7px 12px rgba(0,0,0,.85), 0 2px 4px rgba(0,0,0,.9), inset 0 1px 1px rgba(255,255,255,.25); display:flex; align-items:center; justify-content:center; position:relative; transition:transform .03s linear; }
+    .boss-knob-cap { width:44px; height:44px; border-radius:50%; background:radial-gradient(circle at 32% 28%,var(--boss-knob-blue-hi) 0%,var(--boss-knob-blue) 45%,#005b99 88%,#004373 100%); border:1.5px solid #00477a; box-shadow:inset 0 2px 3px rgba(255,255,255,.45), inset 0 -3px 5px rgba(0,26,48,.7), 0 1px 3px rgba(0,0,0,.8); position:relative; }
+    .boss-knob-pointer { position:absolute; top:2px; left:50%; transform:translateX(-50%); width:3.5px; height:15px; background:linear-gradient(180deg,#071929 0%,#0d2b45 100%); border-radius:1.5px; box-shadow:0 0 1px rgba(255,255,255,.35); }
+    .knob-live-badge { position:absolute; top:-21px; left:50%; transform:translateX(-50%); background:#0284c7; color:#fff; font-family:'JetBrains Mono',monospace; font-size:10px; font-weight:800; padding:1px 6px; border-radius:4px; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .15s ease; z-index:30; box-shadow:0 2px 6px rgba(0,0,0,.65); }
+    .knob-live-badge.always-visible, .boss-knob-touch:hover .knob-live-badge, .boss-knob-touch.dragging .knob-live-badge { opacity:1; }
+
+    .dd3-minmax-row { width:100%; display:flex; justify-content:space-between; align-items:center; padding:4px 5px 0 5px; }
+    .dd3-dot { width:4.5px; height:4.5px; border-radius:50%; background:#e2e8f0; }
+    .dd3-minmax-labels { width:100%; display:flex; justify-content:space-between; font-size:8.5px; font-weight:800; color:#e2e8f0; padding:2px 1px 0 1px; }
+    .dd3-time-chart { margin-top:3px; display:flex; flex-direction:column; gap:1.5px; font-family:'JetBrains Mono',monospace; font-size:7px; font-weight:700; color:#f1f5f9; line-height:1.1; }
+    .dd3-time-row { display:flex; align-items:center; gap:2px; }
+    .dd3-time-box { border:1px solid #cbd5e1; padding:0 2px; border-radius:1px; font-size:6.5px; }
+    .dd3-mode-divider { position:absolute; left:-2px; top:18px; bottom:2px; width:2px; background:#e2e8f0; border-radius:1px; }
+    .dd3-body-ridge { height:10px; margin:4px -10px 0 -10px; background:linear-gradient(180deg,#989fa8 0%,#f1f5f9 35%,#cfd4dc 75%,#8d949e 100%); border-top:1px solid #fff; border-bottom:1px solid #7c838d; box-shadow:0 3px 5px rgba(0,0,0,.28); }
+    .dd3-mid-section { padding:10px 8px 8px 8px; position:relative; }
+    .dd3-io-row { display:flex; justify-content:space-between; align-items:flex-start; }
+    .dd3-io-label { font-weight:900; font-size:13px; letter-spacing:.03em; color:var(--boss-blue); display:flex; align-items:center; gap:4px; text-shadow:0 1px 0 rgba(255,255,255,.65); }
+    .dd3-io-right { display:flex; flex-direction:column; align-items:flex-end; gap:5px; }
+
+    .dd3-hw-btn { background:linear-gradient(180deg,#0284c7 0%,#0369a1 100%); border:1px solid #075985; color:#fff; font-weight:800; font-size:9.5px; letter-spacing:.02em; border-radius:6px; padding:6px 6px; box-shadow:0 2px 0 #0c4a6e, 0 3px 5px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.35); transition:transform .06s ease, box-shadow .06s ease; }
+    .dd3-hw-btn:active { transform:translateY(1.5px); box-shadow:0 .5px 0 #0c4a6e; }
+    .dd3-hw-btn.active-amber { background:linear-gradient(180deg,#f59e0b 0%,#d97706 100%); border-color:#b45309; box-shadow:0 2px 0 #78350f, 0 0 8px rgba(245,158,11,.55); }
+    .dd3-hw-btn.active-rose { background:linear-gradient(180deg,#e11d48 0%,#be123c 100%); border-color:#9f1239; box-shadow:0 2px 0 #881337, 0 0 8px rgba(225,29,72,.6); }
+
+    .dd3-branding { margin-top:8px; margin-bottom:4px; text-align:center; }
+    .dd3-title-main { font-family:'Orbitron',sans-serif; font-weight:800; font-size:23px; letter-spacing:.02em; color:var(--boss-blue); line-height:1.05; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+    .dd3-title-sub { font-family:'Orbitron',sans-serif; font-weight:900; font-size:19px; letter-spacing:.06em; color:var(--boss-blue); text-align:right; padding-right:18px; margin-top:1px; text-shadow:0 1px 0 rgba(255,255,255,.7); }
+
+    .dd3-switch-well { margin-top:4px; padding:4px; border-radius:10px 10px 14px 14px; background:linear-gradient(180deg,#757b84 0%,#9fa6b0 100%); box-shadow:inset 0 3px 6px rgba(0,0,0,.65); }
+    .dd3-footswitch { width:100%; height:152px; border-radius:8px 8px 12px 12px; border:1.5px solid #141517; position:relative; display:flex; align-items:flex-start; justify-content:center; padding-top:22px; background-color:#25272b;
+      background-image: radial-gradient(rgba(255,255,255,.06) 1px,transparent 0), radial-gradient(rgba(0,0,0,.35) 1px,transparent 0), linear-gradient(180deg,#32353b 0%,#232529 35%,#1b1d20 100%);
+      background-size:4px 4px,4px 4px,100% 100%; background-position:0 0,2px 2px,0 0;
+      box-shadow:0 6px 0 #111214, 0 10px 14px rgba(0,0,0,.65), inset 0 2px 2px rgba(255,255,255,.16), inset 0 -3px 6px rgba(0,0,0,.7);
+      transition:transform .07s ease, box-shadow .07s ease; }
+    .dd3-footswitch:active, .dd3-footswitch.pressed { transform:translateY(4px) scale(.992); box-shadow:0 2px 0 #111214, 0 4px 6px rgba(0,0,0,.6), inset 0 3px 8px rgba(0,0,0,.85); }
+
+    .nav-btn.active { background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%) !important; color:#fff !important; border-color:#38bdf8 !important; box-shadow:0 4px 12px rgba(2,132,199,.4); }
+
+    input[type="range"].studio-slider { -webkit-appearance:none; appearance:none; width:100%; height:7px; background:#1e293b; border-radius:999px; outline:none; }
+    input[type="range"].studio-slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:18px; height:18px; border-radius:50%; background:#0ea5e9; border:2px solid #f8fafc; cursor:pointer; box-shadow:0 2px 6px rgba(0,0,0,.5); }
+    input[type="range"].studio-slider::-moz-range-thumb { width:18px; height:18px; border-radius:50%; background:#0ea5e9; border:2px solid #f8fafc; cursor:pointer; }
+  </style>
+</head>
+<body class="bg-[#0b0d10] text-slate-100 flex flex-col min-h-screen">
+
+  <!-- TOP STUDIO HEADER -->
+  <header class="sticky top-0 z-40 bg-[#11141a]/95 backdrop-blur-md border-b border-slate-800/90 px-3 py-2.5">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center font-black text-white text-xs tracking-tighter shadow-lg">DD-3</div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">BOSS DD-3 LIVE STUDIO</h1>
+            <span id="headerLedBadge" class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-950/90 text-red-300 border border-red-700/70">
+              <span id="headerLedDot" class="w-2 h-2 rounded-full bg-red-500"></span>
+              <span id="headerLedText">ECHO OFF</span>
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400 hidden sm:block">Digital Delay Hardware Engine • Real-Time Web Audio DSP &amp; Non-Destructive Editor</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button type="button" id="btnToggleMic" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white flex items-center gap-1.5 transition shadow-md">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+          <span id="micBtnLabel">Enable Live Mic</span>
+        </button>
+        <button type="button" id="btnHeaderFileEcho" class="px-2.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 flex items-center gap-1.5 transition" title="Open File Echo Studio">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
+          <span class="hidden sm:inline">File Echo</span>
+        </button>
+        <button type="button" id="btnQuickRec" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white flex items-center gap-1.5 transition shadow-md">
+          <span class="w-2.5 h-2.5 rounded-full bg-white"></span>
+          <span id="quickRecLabel">REC</span>
+        </button>
+      </div>
+    </div>
+
+    <nav aria-label="Studio Sections" class="max-w-7xl mx-auto mt-2.5 pt-2 border-t border-slate-800/80 overflow-x-auto">
+      <div class="flex items-center gap-1.5 min-w-max pb-1">
+        <button type="button" data-tab="home" data-i18n="nav_home" class="nav-btn active px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">HOME</button>
+        <button type="button" data-tab="live" data-i18n="nav_live" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">LIVE STUDIO</button>
+        <button type="button" data-tab="fileecho" data-i18n="nav_fileecho" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">FILE ECHO</button>
+        <button type="button" data-tab="recording" data-i18n="nav_recording" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">RECORDING</button>
+        <button type="button" data-tab="recordings" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition flex items-center gap-1">
+          <span data-i18n="nav_recordings">MY RECORDINGS</span>
+          <span id="recCountBadge" class="px-1.5 rounded-full bg-sky-500/25 text-sky-300 text-[10px]">0</span>
+        </button>
+        <button type="button" data-tab="editor" data-i18n="nav_editor" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">AUDIO EDITOR</button>
+        <button type="button" data-tab="effects" data-i18n="nav_effects" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">EFFECTS</button>
+        <button type="button" data-tab="plugins" data-i18n="nav_plugins" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">PLUGINS</button>
+        <button type="button" data-tab="presets" data-i18n="nav_presets" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">PRESETS</button>
+        <button type="button" data-tab="themes" data-i18n="nav_themes" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">THEMES</button>
+        <button type="button" data-tab="settings" data-i18n="nav_settings" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">SETTINGS</button>
+        <button type="button" data-tab="help" data-i18n="nav_help" class="nav-btn px-3 py-1.5 rounded-lg text-xs font-bold border border-slate-700/80 bg-slate-800/80 text-slate-200 transition">HELP</button>
+      </div>
+    </nav>
+  </header>
+
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs sm:max-w-sm pointer-events-none"></div>
+
+  <!-- STUDIO DIALOG MODAL -->
+  <div id="studioModal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-[#151921] border border-slate-700 rounded-2xl max-w-md w-full p-5 shadow-2xl">
+      <h3 id="modalTitle" class="text-base font-extrabold text-white mb-2">Studio Notice</h3>
+      <p id="modalBody" class="text-xs text-slate-300 leading-relaxed mb-4"></p>
+      <div id="modalInputWrap" class="hidden mb-4">
+        <input id="modalInput" type="text" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:border-sky-500 outline-none" />
+      </div>
+      <div id="modalSelectWrap" class="hidden mb-4">
+        <select id="modalSelect" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-sm text-white focus:border-sky-500 outline-none"></select>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" id="modalCancelBtn" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">Close</button>
+        <button type="button" id="modalConfirmBtn" class="px-4 py-2 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-3">
+
+    <div id="pedalAndCockpitGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT: HARDWARE PEDAL -->
+      <section class="lg:col-span-5 flex flex-col items-center">
+        <div class="dd3-stage w-full">
+          <div class="dd3-pedal-wrapper">
+
+            <div class="dd3-jack left-output" title="1/4&quot; Main Output"><div class="dd3-jack-washer"></div></div>
+            <div class="dd3-jack right-input" title="1/4&quot; Input"><div class="dd3-jack-washer"></div></div>
+            <div class="dd3-jack right-direct" title="1/4&quot; Direct Out"><div class="dd3-jack-washer"></div></div>
+
+            <div id="dd3ChassisBody" class="dd3-chassis">
+
+              <div class="dd3-control-plate">
+
+                <div class="dd3-seg-meter" title="Real-Time Signal Level">
+                  <div class="dd3-seg-row">
+                    <span class="dd3-seg-tag">IN</span>
+                    <div class="dd3-seg-cells" id="segMeterIn">
+                      <span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span>
+                    </div>
+                  </div>
+                  <div class="dd3-seg-row">
+                    <span class="dd3-seg-tag">OUT</span>
+                    <div class="dd3-seg-cells" id="segMeterOut">
+                      <span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span><span class="dd3-seg-cell"></span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="dd3-check-section">
+                  <div class="dd3-check-text">CHECK</div>
+                  <div class="dd3-led-bezel"><div id="dd3Led" class="dd3-led state-off" title="RED = Echo OFF | GREEN = Echo ON"></div></div>
+                </div>
+
+                <svg class="dd3-mode-lines-svg" viewBox="0 0 140 64" fill="none">
+                  <text x="53" y="29" fill="#f1f5f9" font-family="Inter, sans-serif" font-weight="800" font-size="8.2">S. 50ms</text>
+                  <polyline points="86,27 91,27 95,38" stroke="#f1f5f9" stroke-width="1.3" fill="none"/>
+                  <text x="58" y="19" fill="#f1f5f9" font-family="Inter, sans-serif" font-weight="800" font-size="8.2">M. 200ms</text>
+                  <polyline points="96,17 101,17 103,33" stroke="#f1f5f9" stroke-width="1.3" fill="none"/>
+                  <text x="68" y="9.5" fill="#f1f5f9" font-family="Inter, sans-serif" font-weight="800" font-size="8.2">L. 800ms</text>
+                  <polyline points="105,7.5 110,7.5 111,33" stroke="#f1f5f9" stroke-width="1.3" fill="none"/>
+                  <text x="114" y="9.5" fill="#f1f5f9" font-family="Inter, sans-serif" font-weight="800" font-size="8.2">HOLD</text>
+                  <polyline points="124,12 124,25 119,37" stroke="#f1f5f9" stroke-width="1.3" fill="none"/>
+                </svg>
+
+                <div class="dd3-knobs-row">
+                  <div class="dd3-knob-col">
+                    <div class="dd3-knob-label">E.LEVEL</div>
+                    <div class="boss-knob-touch" id="knobTouch_level" data-knob="level" role="slider" aria-label="Echo Level" tabindex="0">
+                      <span class="knob-live-badge" id="badge_level">65%</span>
+                      <div class="boss-knob-skirt" id="knobVisual_level" style="transform: rotate(40deg);"><div class="boss-knob-cap"><div class="boss-knob-pointer"></div></div></div>
+                    </div>
+                    <div class="dd3-minmax-row"><span class="dd3-dot"></span><span class="dd3-dot"></span></div>
+                    <div class="dd3-minmax-labels"><span>MIN</span><span>MAX</span></div>
+                  </div>
+
+                  <div class="dd3-knob-col">
+                    <div class="dd3-knob-label">F.BACK</div>
+                    <div class="boss-knob-touch" id="knobTouch_feedback" data-knob="feedback" role="slider" aria-label="Feedback" tabindex="0">
+                      <span class="knob-live-badge" id="badge_feedback">45%</span>
+                      <div class="boss-knob-skirt" id="knobVisual_feedback" style="transform: rotate(-13deg);"><div class="boss-knob-cap"><div class="boss-knob-pointer"></div></div></div>
+                    </div>
+                    <div class="dd3-minmax-row"><span class="dd3-dot"></span><span class="dd3-dot"></span></div>
+                    <div class="dd3-minmax-labels"><span>MIN</span><span>MAX</span></div>
+                  </div>
+
+                  <div class="dd3-knob-col">
+                    <div class="dd3-knob-label">D.TIME</div>
+                    <div class="boss-knob-touch" id="knobTouch_time" data-knob="time" role="slider" aria-label="Delay Time" tabindex="0">
+                      <span class="knob-live-badge always-visible" id="badge_time">530ms</span>
+                      <div class="boss-knob-skirt" id="knobVisual_time" style="transform: rotate(13deg);"><div class="boss-knob-cap"><div class="boss-knob-pointer"></div></div></div>
+                    </div>
+                    <div class="dd3-minmax-row"><span class="dd3-dot"></span><span class="dd3-dot"></span></div>
+                    <div class="dd3-time-chart">
+                      <div class="dd3-time-row"><span class="dd3-time-box">L</span><span>200</span><span>→</span><span class="dd3-time-box">800</span></div>
+                      <div class="dd3-time-row"><span class="dd3-time-box">M</span><span>50</span><span>→</span><span class="dd3-time-box">200</span></div>
+                      <div class="dd3-time-row"><span class="dd3-time-box">S</span><span>12.5</span><span>→</span><span class="dd3-time-box">50</span></div>
+                    </div>
+                  </div>
+
+                  <div class="dd3-knob-col">
+                    <div class="dd3-mode-divider"></div>
+                    <div class="dd3-knob-label opacity-0 select-none">MODE</div>
+                    <div class="boss-knob-touch" id="knobTouch_mode" data-knob="mode" role="slider" aria-label="Delay Mode" tabindex="0">
+                      <span class="knob-live-badge" id="badge_mode">L. 800ms</span>
+                      <div class="boss-knob-skirt" id="knobVisual_mode" style="transform: rotate(14deg);"><div class="boss-knob-cap"><div class="boss-knob-pointer"></div></div></div>
+                    </div>
+                    <div class="mt-3 font-extrabold text-[11px] tracking-wider text-slate-100">MODE</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="dd3-body-ridge"></div>
+
+              <div class="dd3-mid-section">
+                <div class="dd3-io-row">
+                  <div class="dd3-io-label">
+                    <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"/></svg>
+                    <span>OUTPUT</span>
+                  </div>
+                  <div class="dd3-io-right">
+                    <div class="dd3-io-label">
+                      <span>INPUT</span>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M9.707 16.707a1 1 0 01-1.414 0l-6-6a1 1 0 010-1.414l6-6a1 1 0 011.414 1.414L5.414 9H17a1 1 0 110 2H5.414l4.293 4.293a1 1 0 010 1.414z"/></svg>
+                    </div>
+                    <div class="dd3-io-label">
+                      <span>DIRECT OUT</span>
+                      <svg class="w-4 h-4 fill-current" viewBox="0 0 20 20"><path d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"/></svg>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="mt-2 bg-black/15 border border-black/15 rounded-xl p-1.5 space-y-1.5">
+                  <div class="grid grid-cols-4 gap-1">
+                    <button type="button" id="hwBtnRecord" class="dd3-hw-btn flex items-center justify-center gap-1" title="Start/Stop Recording"><span class="w-2 h-2 rounded-full bg-rose-400"></span> REC</button>
+                    <button type="button" id="hwBtnPingPong" class="dd3-hw-btn" title="Stereo Left-Right Ping-Pong Echo">L↔R <span id="hwPingPongState">OFF</span></button>
+                    <button type="button" id="hwBtnTap" class="dd3-hw-btn" title="Tap 3-4 times to set BPM">TAP <span id="hwBpmBadge">120</span></button>
+                    <button type="button" id="hwBtnHold" class="dd3-hw-btn" title="Freeze / Hold Echo Loop">HOLD</button>
+                  </div>
+                  <div class="flex items-center gap-1">
+                    <div class="flex-1 grid grid-cols-2 bg-slate-900/90 p-0.5 rounded-lg border border-slate-700/70 text-[10px] font-extrabold">
+                      <button type="button" id="btnModeSingle" class="py-1 rounded bg-sky-600 text-white transition">Single</button>
+                      <button type="button" id="btnModeDual" class="py-1 rounded text-slate-300 transition">Dual</button>
+                    </div>
+                    <button type="button" id="hwBtnFxSheet" class="dd3-hw-btn px-2.5" title="Open Effects Rack">FX •</button>
+                    <button type="button" id="hwBtnKnobLock" class="dd3-hw-btn px-2.5" title="Lock / Unlock Knobs">🔓</button>
+                  </div>
+                </div>
+
+                <div class="dd3-branding">
+                  <div class="dd3-title-main">Digital Delay</div>
+                  <div class="dd3-title-sub">DD-3</div>
+                </div>
+              </div>
+
+              <div class="dd3-switch-well">
+                <button type="button" id="dd3Footswitch" class="dd3-footswitch" aria-label="BOSS DD-3 Footswitch Toggle Echo ON or OFF">
+                  <div class="flex items-center gap-2 opacity-90">
+                    <svg width="36" height="36" viewBox="0 0 40 40" fill="none">
+                      <path d="M6 6H13V26C13 28.5 14.5 30 17 30H26C28.5 30 30 28.5 30 26V17C30 14.5 28.5 13 26 13H17V23H23V20H20V16H25C26.1 16 27 16.9 27 18V25C27 26.1 26.1 27 25 27H18C16.9 27 16 26.1 16 25V6H6Z" fill="#181a1d" stroke="#3c4047" stroke-width="1.2"/>
+                    </svg>
+                    <span style="font-family:'Orbitron',sans-serif; font-weight:900; font-size:30px; letter-spacing:.05em; color:#191b1e; -webkit-text-stroke:1px #3d4148;">BOSS</span>
+                  </div>
+                </button>
+              </div>
+
+            </div>
+
+            <div class="dd3-thumbscrew-assembly">
+              <div class="dd3-thumbscrew-collar"></div>
+              <div class="dd3-thumbscrew-knob"></div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="w-full max-w-[356px] bg-[#141820] studio-card border border-slate-800 rounded-xl p-3 mt-1 shadow-lg">
+          <div class="flex items-center justify-between text-[11px] mb-2">
+            <span class="font-bold text-slate-300">PEDAL TELEMETRY</span>
+            <span id="telemetryDelayReadout" class="font-mono font-bold text-sky-400">530 ms • L. 800ms</span>
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+              <span class="w-9">IN</span>
+              <div class="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden"><div id="meterInBar" class="h-full bg-gradient-to-r from-emerald-500 via-amber-400 to-rose-500" style="width:0%"></div></div>
+            </div>
+            <div class="flex items-center gap-2 text-[10px] font-mono text-slate-400">
+              <span class="w-9">ECHO</span>
+              <div class="flex-1 h-2 bg-slate-900 rounded-full overflow-hidden"><div id="meterOutBar" class="h-full bg-gradient-to-r from-sky-500 to-cyan-300" style="width:0%"></div></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 mt-3">
+            <button type="button" data-setmode="0" class="mode-pill py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-slate-700">S 50ms</button>
+            <button type="button" data-setmode="1" class="mode-pill py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-slate-300 border border-slate-700">M 200ms</button>
+            <button type="button" data-setmode="2" class="mode-pill py-1.5 rounded bg-sky-600 text-[10px] font-bold text-white border border-sky-400">L 800ms</button>
+            <button type="button" data-setmode="3" class="mode-pill py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold text-amber-300 border border-slate-700">HOLD</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: HOME & LIVE -->
+      <section class="lg:col-span-7 space-y-4">
+
+        <div id="panel-home" class="tab-panel space-y-4">
+          <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold">DD-3 Digital Delay Console</h2>
+                <p class="text-xs text-slate-400">Tap the black BOSS footswitch (or button) to switch Echo ON (Green LED) / OFF (Red LED).</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btnTestRiffHome" class="px-3 py-2 rounded-xl text-xs font-bold bg-sky-600/20 text-sky-300 border border-sky-500/50 hover:bg-sky-600/30 transition">♪ Test Riff</button>
+                <button type="button" id="homeFootswitchMirrorBtn" class="px-3.5 py-2 rounded-xl text-xs font-extrabold bg-red-600/20 text-red-300 border border-red-600/50 hover:bg-red-600/30 transition">BYPASSED (RED LED)</button>
+              </div>
+            </div>
+
+            <div class="relative rounded-xl bg-[#090b0f] border border-slate-800 overflow-hidden h-36 sm:h-44">
+              <canvas id="homeScopeCanvas" class="w-full h-full block"></canvas>
+              <div class="absolute top-2 left-3 text-[10px] font-mono text-slate-400 flex items-center gap-3">
+                <span>REAL-TIME AUDIO SCOPE</span>
+                <span id="homeHoldStatus" class="hidden px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40 font-bold">HOLD LOOP ACTIVE</span>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-4">
+              <button type="button" data-goto="live" class="p-3 rounded-xl bg-slate-800/80 studio-subcard hover:bg-slate-800 border border-slate-700/80 text-left transition">
+                <div class="text-xs font-bold text-sky-400">Live Studio</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Mic &amp; Monitor Gain</div>
+              </button>
+              <button type="button" data-goto="recording" class="p-3 rounded-xl bg-slate-800/80 studio-subcard hover:bg-slate-800 border border-slate-700/80 text-left transition">
+                <div class="text-xs font-bold text-rose-400">Record Session</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">WAV Capture Deck</div>
+              </button>
+              <button type="button" data-goto="effects" class="p-3 rounded-xl bg-slate-800/80 studio-subcard hover:bg-slate-800 border border-slate-700/80 text-left transition">
+                <div class="text-xs font-bold text-emerald-400">11 FX Rack</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Ping-Pong, Reverb, EQ</div>
+              </button>
+              <button type="button" data-goto="fileecho" class="p-3 rounded-xl bg-slate-800/80 studio-subcard hover:bg-slate-800 border border-slate-700/80 text-left transition">
+                <div class="text-xs font-bold text-amber-400">File Echo</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">Process MP3 / WAV</div>
+              </button>
+            </div>
+          </div>
+
+          <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-4 shadow-xl">
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">Quick DD-3 Iconic Presets</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <button type="button" data-presetidx="0" class="preset-quick-btn p-3 rounded-xl bg-slate-900/90 studio-subcard hover:bg-slate-800 border border-slate-800 text-left transition">
+                <div class="text-xs font-bold">Naat / Vocal Hall Echo</div>
+                <div class="text-[11px] text-slate-400">L Mode • 530ms • Lush Trails</div>
+              </button>
+              <button type="button" data-presetidx="1" class="preset-quick-btn p-3 rounded-xl bg-slate-900/90 studio-subcard hover:bg-slate-800 border border-slate-800 text-left transition">
+                <div class="text-xs font-bold">Classic Slapback</div>
+                <div class="text-[11px] text-slate-400">M Mode • 115ms • 1 Repeat</div>
+              </button>
+              <button type="button" data-presetidx="3" class="preset-quick-btn p-3 rounded-xl bg-slate-900/90 studio-subcard hover:bg-slate-800 border border-slate-800 text-left transition">
+                <div class="text-xs font-bold">Ambient 800ms Space</div>
+                <div class="text-[11px] text-slate-400">L Mode • 800ms • High F.BACK</div>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div id="panel-live" class="tab-panel hidden space-y-4">
+          <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-base sm:text-lg font-extrabold">Live Microphone &amp; Monitor Cockpit</h2>
+                <p class="text-xs text-slate-400">Low-latency Web Audio routing with anti-feedback limiter.</p>
+              </div>
+              <span id="liveEngineStatePill" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-800 text-slate-300 border border-slate-700">Audio Engine Standby</span>
+            </div>
+
+            <div class="rounded-xl bg-[#090b0f] border border-slate-800 h-44 overflow-hidden relative">
+              <canvas id="liveSpectrumCanvas" class="w-full h-full block"></canvas>
+              <div class="absolute bottom-2 right-3 text-[10px] font-mono text-sky-400" id="sampleRateTag">48000 Hz • 32-bit Float</div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+              <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-3.5">
+                <div class="flex justify-between text-xs font-bold mb-1.5"><span>Mic Input Preamp Gain</span><span id="valMicGain" class="text-sky-400 font-mono">100%</span></div>
+                <input id="sliderMicGain" type="range" min="0" max="200" value="100" class="studio-slider">
+              </div>
+              <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-3.5">
+                <div class="flex justify-between text-xs font-bold mb-1.5"><span>Headphone Monitor Output</span><span id="valMonitorGain" class="text-emerald-400 font-mono">85%</span></div>
+                <input id="sliderMonitorGain" type="range" min="0" max="150" value="85" class="studio-slider">
+              </div>
+              <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-3.5">
+                <div class="flex justify-between text-xs font-bold mb-1.5"><span>Direct Dry Voice Blend</span><span id="valDryGain" class="text-slate-300 font-mono">100%</span></div>
+                <input id="sliderDryGain" type="range" min="0" max="100" value="100" class="studio-slider">
+              </div>
+              <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-3.5 flex items-center justify-between">
+                <div>
+                  <div class="text-xs font-bold">Anti-Feedback Limiter</div>
+                  <div class="text-[11px] text-slate-400">Prevents speaker howl</div>
+                </div>
+                <input id="chkFeedbackGuard" type="checkbox" checked class="w-5 h-5 accent-sky-500 rounded">
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5 pt-1">
+              <button type="button" id="btnTapTempo" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-md">TAP TEMPO (Set D.TIME)</button>
+              <button type="button" id="btnTriggerHold" class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/50">CAPTURE / RELEASE HOLD LOOP</button>
+            </div>
+          </div>
+        </div>
+
+      </section>
+    </div>
+
+    <!-- FILE ECHO -->
+    <section id="panel-fileecho" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl max-w-4xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-extrabold" data-i18n="fileecho_title">File Echo — Process Any Audio File Through BOSS DD-3</h2>
+            <p class="text-xs text-slate-400" data-i18n="fileecho_desc">Import any Naat, vocal, or guitar MP3/WAV/OGG file and process it live through the DD-3 pedal, Ping-Pong, Reverb, and EQ.</p>
+          </div>
+          <label class="px-4 py-2.5 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white shadow-md">
+            + Choose Audio File (MP3 / WAV / OGG)
+            <input id="fileEchoInput" type="file" accept="audio/*" class="hidden">
+          </label>
+        </div>
+        <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-sky-400" id="fileEchoFileName">No audio file selected yet</div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="btnFileEchoPlay" disabled class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white">▶ Play With DD-3 Echo</button>
+              <button type="button" id="btnFileEchoPause" disabled class="px-3.5 py-2 rounded-lg text-xs font-bold bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white">❚❚ Pause</button>
+              <button type="button" id="btnFileEchoStop" disabled class="px-3.5 py-2 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200">■ Stop</button>
+              <button type="button" id="btnFileEchoRenderSave" disabled class="px-3.5 py-2 rounded-lg text-xs font-extrabold bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 text-white">Render &amp; Download WAV</button>
+            </div>
+          </div>
+          <audio id="fileEchoAudioEl" controls class="w-full h-9 hidden"></audio>
+          <p class="text-[11px] text-slate-400">Tip: Echo ON karne ke liye HOME par footswitch dabayen. Play hote waqt E.LEVEL, F.BACK, D.TIME aur Ping-Pong real time mein badal sakte hain!</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- RECORDING DECK -->
+    <section id="panel-recording" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl max-w-4xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div>
+            <h2 class="text-lg font-extrabold">Live Echo &amp; Vocal Recording Deck</h2>
+            <p class="text-xs text-slate-400">Records the processed DD-3 stereo output in real time.</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-900 px-3.5 py-2 rounded-xl border border-slate-800">
+            <span id="recDeckStatusDot" class="w-3 h-3 rounded-full bg-slate-600"></span>
+            <span id="recTimerDisplay" class="font-mono text-xl font-extrabold text-white">00:00.0</span>
+          </div>
+        </div>
+        <div class="h-36 rounded-xl bg-[#090b0f] border border-slate-800 overflow-hidden relative">
+          <canvas id="recDeckCanvas" class="w-full h-full block"></canvas>
+          <div id="recStateBanner" class="absolute top-2.5 left-3 text-[11px] font-mono font-bold text-slate-400">READY TO RECORD</div>
+        </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <button type="button" id="btnRecStart" class="py-3 px-3 rounded-xl font-extrabold text-xs bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white flex items-center justify-center gap-2 shadow-lg"><span class="w-2.5 h-2.5 rounded-full bg-white"></span> Start Recording</button>
+          <button type="button" id="btnRecPause" disabled class="py-3 px-3 rounded-xl font-bold text-xs bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-white">Pause</button>
+          <button type="button" id="btnRecResume" disabled class="py-3 px-3 rounded-xl font-bold text-xs bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 text-white">Resume</button>
+          <button type="button" id="btnRecStop" disabled class="py-3 px-3 rounded-xl font-extrabold text-xs bg-slate-200 hover:bg-white disabled:opacity-40 text-slate-900">Stop &amp; Save</button>
+        </div>
+        <div id="currentTakeBox" class="hidden bg-slate-900/90 studio-subcard border border-slate-700/80 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-extrabold text-sky-400">LATEST CAPTURED TAKE</div>
+              <div id="latestTakeMeta" class="text-xs text-slate-300 font-mono mt-0.5">Take #1 • 00:00</div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnLatestReplay" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">Replay</button>
+              <button type="button" id="btnLatestEdit" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white">Open in Editor</button>
+              <button type="button" id="btnLatestWav" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">Download WAV</button>
+              <button type="button" id="btnLatestDelete" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-rose-950 hover:bg-rose-900 text-rose-300 border border-rose-800">Delete</button>
+            </div>
+          </div>
+          <audio id="latestTakeAudio" controls class="w-full h-9"></audio>
+        </div>
+      </div>
+    </section>
+
+    <!-- MY RECORDINGS -->
+    <section id="panel-recordings" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold">My Recordings (Local Studio Vault)</h2>
+            <p class="text-xs text-slate-400">Stored safely in your browser. Play, Rename, Open in Editor, or Download WAV.</p>
+          </div>
+          <button type="button" data-goto="recording" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-500 text-white">+ New Recording</button>
+        </div>
+        <div id="recordingsListContainer" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+    <!-- AUDIO EDITOR -->
+    <section id="panel-editor" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-extrabold">Non-Destructive Audio Editing Studio</h2>
+              <span id="editorActiveTrackName" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-950 text-indigo-300 border border-indigo-700/60">No Track Loaded</span>
+            </div>
+            <p class="text-xs text-slate-400">Drag across the waveform to select a region, then Trim, Cut, Split, Merge, Fade, or add Echo/Reverb.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="editorTrackSelector" class="px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-xs text-white">
+              <option value="">-- Select Recording to Edit --</option>
+            </select>
+            <button type="button" id="btnEditorUndo" disabled class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700">↶ Undo</button>
+            <button type="button" id="btnEditorRedo" disabled class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-slate-200 border border-slate-700">↷ Redo</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="relative h-44 rounded-xl bg-[#080a0e] border border-slate-800 overflow-hidden cursor-crosshair select-none">
+            <canvas id="editorWaveformCanvas" class="w-full h-full block"></canvas>
+            <div id="editorSelectionInfo" class="absolute bottom-2 left-3 text-[10px] font-mono bg-black/75 px-2 py-0.5 rounded text-sky-300">Selection: 0.00s – 0.00s | Total: 0.00s</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 bg-slate-900/90 studio-subcard p-2.5 rounded-xl border border-slate-800">
+            <button type="button" id="btnEdPlay" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white">▶ Preview</button>
+            <button type="button" id="btnEdStop" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200">■ Stop</button>
+            <button type="button" id="btnEdTrim" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-sky-600/20 hover:bg-sky-600/30 text-sky-300 border border-sky-500/40">Trim Selection</button>
+            <button type="button" id="btnEdCut" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40">Cut Selection</button>
+            <button type="button" id="btnEdSplit" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/40">Split at Marker</button>
+            <button type="button" id="btnEdMerge" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-purple-600/20 hover:bg-purple-600/30 text-purple-300 border border-purple-500/40">+ Merge Track</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+            <div class="text-xs font-extrabold text-slate-300 uppercase">Gain &amp; Fades</div>
+            <div>
+              <div class="flex justify-between text-[11px] mb-1"><span>Volume Gain</span><span id="edValGain" class="font-mono text-sky-400">100%</span></div>
+              <input id="edSliderGain" type="range" min="10" max="200" value="100" class="studio-slider">
+            </div>
+            <div class="grid grid-cols-3 gap-1.5 pt-1">
+              <button type="button" id="btnEdApplyGain" class="py-1.5 rounded-lg text-[11px] font-bold bg-sky-600 hover:bg-sky-500 text-white">Apply Gain</button>
+              <button type="button" id="btnEdFadeIn" class="py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Fade In</button>
+              <button type="button" id="btnEdFadeOut" class="py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Fade Out</button>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="text-xs font-extrabold text-slate-300 uppercase">Offline Studio Processors</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnEdBakeEcho" class="py-2 px-2 rounded-lg text-[11px] font-bold bg-sky-950/90 hover:bg-sky-900 text-sky-300 border border-sky-700/60">+ DD-3 Echo</button>
+              <button type="button" id="btnEdBakeReverb" class="py-2 px-2 rounded-lg text-[11px] font-bold bg-indigo-950/90 hover:bg-indigo-900 text-indigo-300 border border-indigo-700/60">+ Hall Reverb</button>
+              <button type="button" id="btnEdNoiseRed" class="py-2 px-2 rounded-lg text-[11px] font-bold bg-emerald-950/90 hover:bg-emerald-900 text-emerald-300 border border-emerald-700/60">Noise Reduction</button>
+              <button type="button" id="btnEdStudioEq" class="py-2 px-2 rounded-lg text-[11px] font-bold bg-amber-950/90 hover:bg-amber-900 text-amber-300 border border-amber-700/60">3-Band EQ</button>
+            </div>
+          </div>
+          <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-3.5 space-y-2">
+            <div class="text-xs font-extrabold text-slate-300 uppercase">Save &amp; Export</div>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="btnEdSaveCopy" class="py-2 px-2 rounded-lg text-[11px] font-extrabold bg-emerald-600 hover:bg-emerald-500 text-white">Save New Copy</button>
+              <button type="button" id="btnEdExportWav" class="py-2 px-2 rounded-lg text-[11px] font-extrabold bg-sky-600 hover:bg-sky-500 text-white">Download WAV</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EFFECTS -->
+    <section id="panel-effects" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-extrabold" data-i18n="fx_title">Effects &amp; Studio Dynamics Rack</h2>
+            <p class="text-xs text-slate-400" data-i18n="fx_subtitle">Ping-Pong Stereo Echo, Tap Tempo BPM, Compressor 0-10, Reverb + Size 0-10, Noise Cut 0-10 &amp; 11 Studio FX.</p>
+          </div>
+          <button type="button" data-goto="home" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">Back to DD-3 Pedal</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div class="text-sm font-extrabold">Ping-Pong Stereo Echo</div>
+            <p class="text-xs text-slate-400">Bounces echoes between Left and Right channels. Best heard with earphones or stereo speakers.</p>
+            <button type="button" id="fxCardPingPongBtn" class="w-full py-2.5 px-4 rounded-xl border border-slate-700 bg-slate-950/90 hover:border-sky-500 flex items-center justify-center gap-3 transition">
+              <span class="w-6 h-6 rounded-full border border-slate-400 flex items-center justify-center text-[11px] font-bold">L</span>
+              <span class="text-slate-400 text-xs">━━↔━━</span>
+              <span class="w-6 h-6 rounded-full border border-slate-400 flex items-center justify-center text-[11px] font-bold">R</span>
+              <span class="font-extrabold text-xs tracking-wider ml-2">PING-PONG</span>
+              <span id="fxCardPingPongBadge" class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-slate-800 text-slate-400">OFF</span>
+            </button>
+          </div>
+
+          <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 flex flex-col justify-between space-y-2.5">
+            <div>
+              <div class="text-sm font-extrabold">Tap Tempo / BPM Sync</div>
+              <div id="fxCardBpmDisplay" class="text-center font-mono text-xl font-black text-sky-400 my-2">120 BPM | 530 ms</div>
+              <button type="button" id="fxCardTapBtn" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-sky-600 border border-slate-700 font-extrabold text-xs tracking-widest text-white transition">TAP TAP TAP</button>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div class="text-sm font-extrabold">Compressor (Even Volume)</div>
+            <button type="button" id="fxCardCompBtn" class="w-full py-2.5 rounded-xl font-extrabold text-xs bg-slate-800 text-slate-300 border border-slate-700 transition flex items-center justify-center gap-2">
+              <span>Compressor</span><span id="fxCardCompBadge" class="px-2 py-0.5 rounded bg-slate-950 text-[10px]">OFF</span>
+            </button>
+            <div class="flex items-center gap-3 pt-1">
+              <span class="text-xs font-bold w-16">Amount</span>
+              <input id="fxCardCompSlider" type="range" min="0" max="100" value="75" class="studio-slider flex-1">
+              <span id="fxCardCompVal" class="font-mono text-xs font-bold w-8 text-right">7.5</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2.5">
+            <div class="text-sm font-extrabold">Hall Reverb + Room Size</div>
+            <div class="flex items-center gap-3 pt-1">
+              <span class="text-xs font-bold w-16">Reverb</span>
+              <input id="fxCardRevMixSlider" type="range" min="0" max="100" value="0" class="studio-slider flex-1">
+              <span id="fxCardRevMixVal" class="font-mono text-xs font-bold w-8 text-right">0.0</span>
+            </div>
+            <div class="flex items-center gap-3 pt-1">
+              <span class="text-xs font-bold w-16">Size</span>
+              <input id="fxCardRevSizeSlider" type="range" min="5" max="100" value="35" class="studio-slider flex-1">
+              <span id="fxCardRevSizeVal" class="font-mono text-xs font-bold w-8 text-right">3.5</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2.5 lg:col-span-2">
+            <div class="text-sm font-extrabold">Noise Cut (Gate)</div>
+            <button type="button" id="fxCardNoiseBtn" class="w-full py-2.5 rounded-xl font-extrabold text-xs bg-slate-800 text-slate-300 border border-slate-700 transition flex items-center justify-center gap-2">
+              <span>Noise Cut</span><span id="fxCardNoiseBadge" class="px-2 py-0.5 rounded bg-slate-950 text-[10px]">OFF</span>
+            </button>
+            <div class="flex items-center gap-3 pt-1">
+              <span class="text-xs font-bold w-16">Level</span>
+              <input id="fxCardNoiseSlider" type="range" min="0" max="100" value="30" class="studio-slider flex-1">
+              <span id="fxCardNoiseVal" class="font-mono text-xs font-bold w-8 text-right">3.0</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-2">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-slate-400 mb-3">All 11 Studio DSP Processors</h3>
+          <div id="effectsRackGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PLUGINS -->
+    <section id="panel-plugins" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold">Studio Mastering &amp; Insert Plugins</h2>
+          <p class="text-xs text-slate-400">One-click studio insert chains that configure multi-stage DSP routing automatically.</p>
+        </div>
+        <div id="pluginsListGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- PRESETS -->
+    <section id="panel-presets" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold">BOSS DD-3 &amp; Studio Tone Presets</h2>
+            <p class="text-xs text-slate-400">Load classic delay patches or save your current knob configuration.</p>
+          </div>
+          <button type="button" id="btnSaveCustomPreset" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-sky-600 hover:bg-sky-500 text-white">+ Save Current Settings</button>
+        </div>
+        <div id="presetsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- THEMES -->
+    <section id="panel-themes" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl max-w-3xl mx-auto space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <h2 class="text-lg font-extrabold">Themes &amp; Pedal Chassis Finishes</h2>
+            <p class="text-xs text-slate-400">Customize the DD-3 pedal finish or switch between Dark and Light studio themes.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-900 p-1 border border-slate-700">
+            <button type="button" id="btnShadeLight" class="px-3 py-1 rounded-lg text-xs font-bold text-slate-300">☀ Light</button>
+            <button type="button" id="btnShadeDark" class="px-3 py-1 rounded-lg text-xs font-bold bg-sky-600 text-white">☾ Dark</button>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5" id="chassisThemesGrid">
+          <button type="button" data-finish="default" class="finish-card p-3.5 rounded-xl border-2 border-sky-500 bg-slate-900/90 text-left space-y-2">
+            <div class="h-12 rounded-lg bg-gradient-to-br from-slate-200 to-slate-400 border border-white flex items-center justify-center font-extrabold text-xs text-sky-800">BOSS Silver</div>
+            <div class="text-xs font-extrabold text-white">Classic BOSS Silver</div>
+          </button>
+          <button type="button" data-finish="cream" class="finish-card p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 text-left space-y-2">
+            <div class="h-12 rounded-lg bg-gradient-to-br from-[#f5f0df] to-[#dcd1b2] border border-amber-100 flex items-center justify-center font-extrabold text-xs text-blue-800">Classic Cream</div>
+            <div class="text-xs font-extrabold text-white">Classic Cream</div>
+          </button>
+          <button type="button" data-finish="emerald" class="finish-card p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 text-left space-y-2">
+            <div class="h-12 rounded-lg bg-gradient-to-br from-emerald-700 to-emerald-950 border border-yellow-400 flex items-center justify-center font-extrabold text-xs text-yellow-400">Emerald Gold</div>
+            <div class="text-xs font-extrabold text-white">Emerald Gold</div>
+          </button>
+          <button type="button" data-finish="black" class="finish-card p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 text-left space-y-2">
+            <div class="h-12 rounded-lg bg-gradient-to-br from-zinc-800 to-black border border-zinc-600 flex items-center justify-center font-extrabold text-xs text-sky-400">Midnight Black</div>
+            <div class="text-xs font-extrabold text-white">Midnight Black</div>
+          </button>
+          <button type="button" data-finish="ivory" class="finish-card p-3.5 rounded-xl border border-slate-700 bg-slate-900/90 text-left space-y-2">
+            <div class="h-12 rounded-lg bg-gradient-to-br from-white to-slate-200 border border-white flex items-center justify-center font-extrabold text-xs text-slate-700">Ivory Silver</div>
+            <div class="text-xs font-extrabold text-white">Ivory Silver</div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="panel-settings" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl max-w-3xl mx-auto space-y-5">
+        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h2 class="text-lg font-extrabold" data-i18n="settings_title">Settings</h2>
+          <button type="button" data-goto="home" class="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 text-slate-300">✕ Close</button>
+        </div>
+
+        <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="text-xs font-extrabold text-sky-400">Volume Boost</div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1"><span>Mic Boost</span><span id="valMicBoostDb" class="font-mono text-sky-400">+0 dB</span></div>
+            <input id="sliderMicBoostDb" type="range" min="0" max="18" step="1" value="0" class="studio-slider">
+          </div>
+          <div>
+            <div class="flex justify-between text-xs font-bold mb-1"><span>Output Boost</span><span id="valOutBoostDb" class="font-mono text-sky-400">+0 dB</span></div>
+            <input id="sliderOutBoostDb" type="range" min="0" max="12" step="1" value="0" class="studio-slider">
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-sky-400">Audio Engine Latency Mode</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <button type="button" data-enginemode="auto" class="engine-mode-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">Auto</button>
+            <button type="button" data-enginemode="lowlatency" class="engine-mode-btn py-2.5 px-3 rounded-xl text-xs font-extrabold bg-sky-500 text-slate-950 border border-sky-300">✓ Low-latency</button>
+            <button type="button" data-enginemode="compatible" class="engine-mode-btn py-2.5 px-3 rounded-xl text-xs font-bold bg-slate-800 border border-slate-700 text-slate-300">Compatible</button>
+          </div>
+        </div>
+
+        <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-extrabold text-sky-400">Mic / Output Devices</div>
+            <button type="button" id="btnRefreshDevices" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700">Scan Devices</button>
+          </div>
+          <select id="settingsMicSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"><option value="default">Default Microphone</option></select>
+          <select id="settingsSpeakerSelect" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-white"><option value="default">Default Speaker / Earphones</option></select>
+          <div id="deviceCountStatus" class="text-[11px] font-mono text-slate-400">Ready to scan audio devices.</div>
+        </div>
+
+        <div class="bg-slate-900/90 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2.5">
+          <div class="text-xs font-extrabold text-sky-400">Language / Zaban</div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button type="button" id="btnLangRomanUrdu" class="py-2.5 rounded-xl text-xs font-extrabold bg-slate-800 border border-slate-700 text-slate-200">Roman Urdu</button>
+            <button type="button" id="btnLangEnglish" class="py-2.5 rounded-xl text-xs font-extrabold bg-sky-600 border border-sky-400 text-white">✓ English</button>
+          </div>
+        </div>
+
+        <div class="flex justify-end">
+          <button type="button" id="btnResetAll" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-rose-950 hover:bg-rose-900 text-rose-200 border border-rose-800">Reset All Settings to Default</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- HELP -->
+    <section id="panel-help" class="tab-panel hidden mt-2">
+      <div class="bg-[#141820] studio-card border border-slate-800 rounded-2xl p-5 shadow-xl max-w-4xl mx-auto space-y-4">
+        <h2 class="text-lg font-extrabold">BOSS DD-3 Digital Delay – Studio Operating Guide</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs text-slate-300 leading-relaxed">
+          <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2">
+            <h3 class="font-extrabold text-sky-400 uppercase">1. Hardware Knobs &amp; Touch Controls</h3>
+            <p><strong>Drag Up/Down OR Tap a Knob:</strong> Drag vertically on any blue knob to rotate smoothly, or tap a knob to step its value easily on touchscreens.</p>
+            <p><strong>E.LEVEL:</strong> Controls Echo volume mix.</p>
+            <p><strong>F.BACK:</strong> Controls number of echo repeats.</p>
+            <p><strong>D.TIME:</strong> Sets echo delay time in milliseconds (12.5ms to 800ms).</p>
+            <p><strong>MODE:</strong> Switches between S (50ms), M (200ms), L (800ms), and HOLD.</p>
+          </div>
+          <div class="bg-slate-900/80 studio-subcard border border-slate-800 rounded-xl p-4 space-y-2">
+            <h3 class="font-extrabold text-emerald-400 uppercase">2. Footswitch &amp; Feedback Prevention</h3>
+            <p>Tap the large black <strong>BOSS Footswitch</strong> at the bottom of the pedal to switch Echo <strong>ON (Green LED)</strong> or <strong>OFF (Red LED)</strong>.</p>
+            <p><strong>Speaker vs Earphones:</strong> When using Live Mic, wear wired earphones or headphones so the speaker sound does not loop back into your microphone.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+  (function () {
+    'use strict';
+
+    /* ========================================================================
+       DATA
+       ===================================================================== */
+    var MODES = [
+      { id: 'S',    name: 'S. 50ms',  minMs: 12.5, maxMs: 50,  angle: -42 },
+      { id: 'M',    name: 'M. 200ms', minMs: 50,   maxMs: 200, angle: -14 },
+      { id: 'L',    name: 'L. 800ms', minMs: 200,  maxMs: 800, angle: 14 },
+      { id: 'HOLD', name: 'HOLD',     minMs: 200,  maxMs: 800, angle: 44 }
+    ];
+
+    var LS_KEY = 'dd3_studio_settings_v2';
+
+    var state = {
+      echoOn: false,
+      knobs: { level: 0.65, feedback: 0.45, time: 0.55, modeIndex: 2 },
+      knobsLocked: false,
+      pingPongOn: false,
+      dualDelayOn: false,
+      bpm: 120,
+      micBoostDb: 0,
+      outBoostDb: 0,
+      engineMode: 'lowlatency',
+      chassisFinish: 'default',
+      uiShade: 'dark',
+      language: 'en',
+      micActive: false,
+      testRiffActive: false,
+      holdLoopActive: false,
+      micGain: 1.0,
+      monitorGain: 0.85,
+      dryGain: 1.0,
+      feedbackGuard: true,
+      reverbSize: 0.35,
+      activeTab: 'home',
+      isRecording: false,
+      isPaused: false,
+      recStartTime: 0,
+      recAccumulatedMs: 0,
+      customPresets: []
+    };
+
+    var fxDefinitions = [
+      { id: 'dd3sync',    name: '1. Digital Delay (DD-3 Core)', desc: 'Master DD-3 hardware engine sync',        enabled: true,  paramLabel: 'Wet Mix',   value: 0.65 },
+      { id: 'tapeEcho',   name: '2. Warm Tape Echo',            desc: 'Secondary 310ms warm filtered echo',      enabled: false, paramLabel: 'Tape Level', value: 0.45 },
+      { id: 'reverb',     name: '3. Studio Hall Reverb',        desc: 'Stereo algorithmic hall reverb',          enabled: false, paramLabel: 'Room Mix',  value: 0.0 },
+      { id: 'chorus',     name: '4. Stereo Chorus',             desc: 'LFO modulated lush stereo doubling',      enabled: false, paramLabel: 'Depth',     value: 0.50 },
+      { id: 'flanger',    name: '5. Jet Flanger',               desc: 'Short swept comb-filter modulation',      enabled: false, paramLabel: 'Sweep',     value: 0.45 },
+      { id: 'phaser',     name: '6. 4-Stage Phaser',            desc: 'Cascaded allpass phase shifter',          enabled: false, paramLabel: 'Rate',      value: 0.50 },
+      { id: 'eq',         name: '7. 3-Band Studio EQ',          desc: 'Vocal presence & low-end warmth',         enabled: false, paramLabel: 'Presence',  value: 0.55 },
+      { id: 'compressor', name: '8. Vocal Compressor',          desc: 'Smooth studio dynamics leveling',         enabled: false, paramLabel: 'Ratio',     value: 0.75 },
+      { id: 'noiseGate',  name: '9. Noise Gate',                desc: 'Silences background hiss between phrases', enabled: false, paramLabel: 'Threshold', value: 0.30 },
+      { id: 'distortion', name: '10. Warm Overdrive',           desc: 'Tube-style harmonic saturation',          enabled: false, paramLabel: 'Drive',     value: 0.35 },
+      { id: 'pitch',      name: '11. Pitch Shimmer',            desc: 'Micro-pitch stereo thickening',           enabled: false, paramLabel: 'Detune',    value: 0.40 }
+    ];
+    var fxDefaults = fxDefinitions.map(function (f) { return { enabled: f.enabled, value: f.value }; });
+
+    var factoryPresets = [
+      { name: 'Naat & Vocal Hall',       modeIndex: 2, time: 0.55, feedback: 0.48, level: 0.68, desc: 'Lush 530ms vocal echo with smooth studio decay' },
+      { name: 'Classic Slapback',        modeIndex: 1, time: 0.43, feedback: 0.18, level: 0.65, desc: 'Crisp 115ms single slapback repeat' },
+      { name: 'Ping-Pong Stereo Bounce', modeIndex: 2, time: 0.42, feedback: 0.52, level: 0.72, pingPong: true, desc: 'Wide L↔R rhythmic stereo bounce' },
+      { name: 'Ambient 800ms Space',     modeIndex: 2, time: 1.0,  feedback: 0.68, level: 0.76, desc: 'Full 800ms expansive atmospheric repeats' },
+      { name: 'Dual Rhythmic Echo',      modeIndex: 2, time: 0.38, feedback: 0.50, level: 0.70, dual: true, desc: 'Parallel long + short rhythmic groove' },
+      { name: 'Stutter Hold Loop',       modeIndex: 3, time: 0.25, feedback: 0.50, level: 0.75, desc: '350ms HOLD loop — stomp footswitch to freeze' }
+    ];
+
+    var plugins = [
+      { name: 'Vocal Polish Chain', desc: 'EQ presence + compressor + gate + light hall.', set: { eq: [true, 0.62], compressor: [true, 0.6], noiseGate: [true, 0.22], reverb: [true, 0.25] } },
+      { name: 'Naat Hall Master',   desc: 'Big warm hall with gentle leveling.',            set: { reverb: [true, 0.5], eq: [true, 0.58], compressor: [true, 0.5] }, size: 0.6 },
+      { name: 'Guitar Ambience',    desc: 'Chorus + tape echo + soft room.',                set: { chorus: [true, 0.4], tapeEcho: [true, 0.35], reverb: [true, 0.3] } },
+      { name: 'Lo-Fi Radio',        desc: 'Dark EQ with overdrive grit.',                   set: { eq: [true, 0.15], distortion: [true, 0.45] } },
+      { name: 'Wide Stereo Vocal',  desc: 'Chorus + pitch shimmer + space.',                set: { chorus: [true, 0.55], pitch: [true, 0.45], reverb: [true, 0.3] } },
+      { name: 'Clean Bypass',       desc: 'Turn off every insert effect.',                  set: {} }
+    ];
+
+    var LANG = {
+      ru: {
+        nav_home: 'HOME', nav_live: 'LIVE STUDIO', nav_fileecho: 'FILE ECHO', nav_recording: 'RECORDING', nav_recordings: 'MERI RECORDINGS',
+        nav_editor: 'AUDIO EDITOR', nav_effects: 'EFFECTS', nav_plugins: 'PLUGINS', nav_presets: 'PRESETS', nav_themes: 'THEMES', nav_settings: 'SETTINGS', nav_help: 'MADAD',
+        fileecho_title: 'File Echo — Koi Bhi Audio File BOSS DD-3 Se Guzaren',
+        fileecho_desc: 'Koi bhi Naat, vocal ya guitar MP3/WAV/OGG file import karen aur DD-3, Ping-Pong, Reverb aur EQ ke saath chalayen.',
+        fx_title: 'Effects aur Studio Dynamics Rack',
+        fx_subtitle: 'Ping-Pong Echo, Tap Tempo, Compressor, Reverb + Size, Noise Cut aur 11 Studio FX.',
+        settings_title: 'Settings'
+      }
+    };
+
+    /* ========================================================================
+       HELPERS
+       ===================================================================== */
+    function $(id) { return document.getElementById(id); }
+    function clamp(v, a, b) { return Math.min(b, Math.max(a, v)); }
+    function fx(id) { for (var i = 0; i < fxDefinitions.length; i++) if (fxDefinitions[i].id === id) return fxDefinitions[i]; return null; }
+    function pad2(n) { return (n < 10 ? '0' : '') + n; }
+    function fmtTime(sec) {
+      sec = Math.max(0, sec);
+      var m = Math.floor(sec / 60), s = sec - m * 60;
+      return pad2(m) + ':' + (s < 10 ? '0' : '') + s.toFixed(1);
+    }
+    function on(el, ev, fn) { if (el) el.addEventListener(ev, fn); }
+    function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+    function showToast(message, type) {
+      try {
+        var container = $('toastContainer');
+        if (!container) return;
+        var el = document.createElement('div');
+        var colors = {
+          info: 'bg-slate-900 border-sky-500/70 text-slate-100',
+          success: 'bg-emerald-950/95 border-emerald-500/80 text-emerald-100',
+          warn: 'bg-amber-950/95 border-amber-500/80 text-amber-100',
+          error: 'bg-rose-950/95 border-rose-500/80 text-rose-100'
+        };
+        el.className = 'pointer-events-auto px-3.5 py-2.5 rounded-xl border text-xs font-semibold shadow-2xl transition-all duration-200 ' + (colors[type] || colors.info);
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(function () {
+          el.style.opacity = '0';
+          setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 220);
+        }, 2800);
+      } catch (e) {}
+    }
+
+    function showStudioModal(opts) {
+      var modal = $('studioModal');
+      if (!modal) return;
+      $('modalTitle').textContent = opts.title || 'Studio';
+      $('modalBody').textContent = opts.body || '';
+      var confirmBtn = $('modalConfirmBtn'), cancelBtn = $('modalCancelBtn');
+      var inputWrap = $('modalInputWrap'), inputEl = $('modalInput');
+      var selectWrap = $('modalSelectWrap'), selectEl = $('modalSelect');
+      confirmBtn.textContent = opts.confirmText || 'Confirm';
+      cancelBtn.textContent = opts.cancelText || 'Cancel';
+      if (opts.showInput) { inputWrap.classList.remove('hidden'); inputEl.value = opts.defaultValue || ''; }
+      else inputWrap.classList.add('hidden');
+      if (opts.selectOptions && opts.selectOptions.length) {
+        selectWrap.classList.remove('hidden');
+        selectEl.innerHTML = '';
+        opts.selectOptions.forEach(function (o) {
+          var opt = document.createElement('option');
+          opt.value = o.value; opt.textContent = o.label; selectEl.appendChild(opt);
+        });
+      } else selectWrap.classList.add('hidden');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      if (opts.showInput) setTimeout(function () { try { inputEl.focus(); inputEl.select(); } catch (e) {} }, 50);
+      function close() { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+      cancelBtn.onclick = close;
+      confirmBtn.onclick = function () {
+        var val = (opts.selectOptions && opts.selectOptions.length) ? selectEl.value : inputEl.value;
+        close();
+        if (opts.onConfirm) opts.onConfirm(val);
+      };
+    }
+
+    function downloadBlob(blob, filename) {
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a');
+      a.href = url; a.download = filename;
+      document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(url); if (a.parentNode) a.parentNode.removeChild(a); }, 1500);
+    }
+    function safeName(n) { return String(n || 'recording').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') || 'recording'; }
+
+    function readBlob(blob) {
+      return new Promise(function (resolve, reject) {
+        if (blob.arrayBuffer) { blob.arrayBuffer().then(resolve, reject); return; }
+        var fr = new FileReader();
+        fr.onload = function () { resolve(fr.result); };
+        fr.onerror = function () { reject(fr.error); };
+        fr.readAsArrayBuffer(blob);
+      });
+    }
+
+    /* ========================================================================
+       PERSISTENCE
+       ===================================================================== */
+    function saveSettings() {
+      try {
+        var data = {
+          knobs: state.knobs, pingPongOn: state.pingPongOn, dualDelayOn: state.dualDelayOn,
+          micBoostDb: state.micBoostDb, outBoostDb: state.outBoostDb, engineMode: state.engineMode,
+          chassisFinish: state.chassisFinish, uiShade: state.uiShade, language: state.language,
+          micGain: state.micGain, monitorGain: state.monitorGain, dryGain: state.dryGain,
+          feedbackGuard: state.feedbackGuard, reverbSize: state.reverbSize, customPresets: state.customPresets,
+          fx: fxDefinitions.map(function (f) { return { id: f.id, enabled: f.enabled, value: f.value }; })
+        };
+        localStorage.setItem(LS_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+    function loadSettings() {
+      try {
+        var raw = localStorage.getItem(LS_KEY);
+        if (!raw) return;
+        var d = JSON.parse(raw);
+        if (d.knobs) {
+          ['level', 'feedback', 'time'].forEach(function (k) { if (typeof d.knobs[k] === 'number') state.knobs[k] = clamp(d.knobs[k], 0, 1); });
+          if (typeof d.knobs.modeIndex === 'number') state.knobs.modeIndex = clamp(Math.round(d.knobs.modeIndex), 0, 3);
+        }
+        ['pingPongOn', 'dualDelayOn', 'feedbackGuard'].forEach(function (k) { if (typeof d[k] === 'boolean') state[k] = d[k]; });
+        ['micBoostDb', 'outBoostDb', 'micGain', 'monitorGain', 'dryGain', 'reverbSize'].forEach(function (k) { if (typeof d[k] === 'number') state[k] = d[k]; });
+        ['engineMode', 'chassisFinish', 'uiShade', 'language'].forEach(function (k) { if (typeof d[k] === 'string') state[k] = d[k]; });
+        if (Array.isArray(d.customPresets)) state.customPresets = d.customPresets;
+        if (Array.isArray(d.fx)) d.fx.forEach(function (s) { var f = fx(s.id); if (f) { f.enabled = !!s.enabled; if (typeof s.value === 'number') f.value = s.value; } });
+      } catch (e) {}
+    }
+
+    /* ========================================================================
+       AUDIO ENGINE
+       ===================================================================== */
+    var audioCtx = null, sourceBus = null, inputPreampGain = null, noiseGateGain = null, dryBusGain = null;
+    var dd3WetSendGain = null, dd3DelayNode = null, dd3FeedbackGain = null, dd3FeedbackShaper = null, dd3WetReturnGain = null;
+    var ppLeftDelay = null, ppRightDelay = null, ppLeftPan = null, ppRightPan = null, ppFeedback = null, ppWetGain = null;
+    var dualShortDelay = null, dualShortFb = null, dualShortWet = null;
+    var holdRing = null, holdWritePtr = 0, holdProcessor = null, holdLoopSource = null, holdLoopGain = null;
+    var fxNodes = {}, masterLimiter = null, monitorOutputGain = null, inputAnalyser = null, outputAnalyser = null;
+    var recProcessor = null, recL = [], recR = [];
+    var micStream = null, micSourceNode = null, testRiffTimer = null, reverbTimer = null;
+    var inBuf = null, outBuf = null, freqBuf = null;
+
+    function makeSoftClipCurve(amount) {
+      var n = 4096, curve = new Float32Array(n);
+      for (var i = 0; i < n; i++) {
+        var x = (i * 2) / n - 1;
+        curve[i] = ((1 + amount) * x) / (1 + amount * Math.abs(x));
+      }
+      return curve;
+    }
+
+    function createImpulse(ctx, duration, decay) {
+      var length = Math.max(1, Math.floor(ctx.sampleRate * duration));
+      var impulse = ctx.createBuffer(2, length, ctx.sampleRate);
+      for (var ch = 0; ch < 2; ch++) {
+        var data = impulse.getChannelData(ch);
+        for (var i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, decay);
+      }
+      return impulse;
+    }
+    function reverbDuration() { return 0.4 + state.reverbSize * 3.6; }
+
+    function ensureAudio() {
+      try {
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          return audioCtx;
+        }
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) { showToast('Is browser mein Web Audio support nahi hai.', 'error'); return null; }
+        var hint = state.engineMode === 'compatible' ? 'playback' : (state.engineMode === 'auto' ? 'balanced' : 'interactive');
+        try { audioCtx = new AC({ latencyHint: hint }); } catch (e) { audioCtx = new AC(); }
+        buildGraph();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+      } catch (err) {
+        console.error('Audio init error:', err);
+        showToast('Audio engine start nahi hua: ' + err.message, 'error');
+        audioCtx = null;
+        return null;
+      }
+    }
+
+    function buildGraph() {
+      var ctx = audioCtx;
+      if ($('sampleRateTag')) $('sampleRateTag').textContent = ctx.sampleRate + ' Hz • 32-bit Float';
+
+      sourceBus = ctx.createGain();
+      inputPreampGain = ctx.createGain();
+      noiseGateGain = ctx.createGain();
+      inputAnalyser = ctx.createAnalyser(); inputAnalyser.fftSize = 1024;
+      dryBusGain = ctx.createGain();
+
+      dd3WetSendGain = ctx.createGain();
+      dd3DelayNode = ctx.createDelay(2.0);
+      dd3FeedbackGain = ctx.createGain();
+      dd3FeedbackShaper = ctx.createWaveShaper(); dd3FeedbackShaper.curve = makeSoftClipCurve(1.4);
+      dd3WetReturnGain = ctx.createGain();
+
+      ppLeftDelay = ctx.createDelay(2.0); ppRightDelay = ctx.createDelay(2.0);
+      ppLeftPan = ctx.createStereoPanner(); ppRightPan = ctx.createStereoPanner();
+      ppLeftPan.pan.value = -0.92; ppRightPan.pan.value = 0.92;
+      ppFeedback = ctx.createGain(); ppWetGain = ctx.createGain();
+
+      dualShortDelay = ctx.createDelay(1.0); dualShortFb = ctx.createGain(); dualShortFb.gain.value = 0.28; dualShortWet = ctx.createGain();
+
+      holdRing = new Float32Array(ctx.sampleRate * 2);
+      holdWritePtr = 0;
+      holdLoopGain = ctx.createGain();
+
+      holdProcessor = ctx.createScriptProcessor(2048, 1, 1);
+      holdProcessor.onaudioprocess = function (e) {
+        var data = e.inputBuffer.getChannelData(0), sumSq = 0;
+        for (var i = 0; i < data.length; i++) {
+          var s = data[i]; sumSq += s * s;
+          if (!state.holdLoopActive) { holdRing[holdWritePtr] = s; holdWritePtr = (holdWritePtr + 1) % holdRing.length; }
+        }
+        var rms = Math.sqrt(sumSq / data.length), gate = fx('noiseGate');
+        var target = 1.0;
+        if (gate && gate.enabled) target = rms < gate.value * 0.08 ? 0.0 : 1.0;
+        noiseGateGain.gain.setTargetAtTime(target, ctx.currentTime, 0.02);
+      };
+
+      buildFxNodes();
+
+      masterLimiter = ctx.createDynamicsCompressor();
+      masterLimiter.knee.value = 6; masterLimiter.ratio.value = 20; masterLimiter.attack.value = 0.002; masterLimiter.release.value = 0.08;
+      monitorOutputGain = ctx.createGain();
+      outputAnalyser = ctx.createAnalyser(); outputAnalyser.fftSize = 1024;
+
+      recProcessor = ctx.createScriptProcessor(4096, 2, 2);
+      recProcessor.onaudioprocess = function (e) {
+        if (state.isRecording && !state.isPaused) {
+          recL.push(new Float32Array(e.inputBuffer.getChannelData(0)));
+          recR.push(new Float32Array(e.inputBuffer.getChannelData(1)));
+        }
+      };
+
+      // routing
+      sourceBus.connect(inputPreampGain);
+      inputPreampGain.connect(noiseGateGain);
+      inputPreampGain.connect(holdProcessor);
+      noiseGateGain.connect(inputAnalyser);
+      var sink = ctx.createGain(); sink.gain.value = 0; sink.connect(ctx.destination);
+      holdProcessor.connect(sink);
+
+      noiseGateGain.connect(dryBusGain);
+      noiseGateGain.connect(dd3WetSendGain);
+
+      dd3WetSendGain.connect(dd3DelayNode);
+      dd3DelayNode.connect(dd3FeedbackGain);
+      dd3FeedbackGain.connect(dd3FeedbackShaper);
+      dd3FeedbackShaper.connect(dd3DelayNode);
+      dd3DelayNode.connect(dd3WetReturnGain);
+
+      dd3WetSendGain.connect(ppLeftDelay);
+      ppLeftDelay.connect(ppLeftPan); ppLeftPan.connect(ppWetGain);
+      ppLeftDelay.connect(ppRightDelay);
+      ppRightDelay.connect(ppRightPan); ppRightPan.connect(ppWetGain);
+      ppRightDelay.connect(ppFeedback); ppFeedback.connect(ppLeftDelay);
+
+      dd3WetSendGain.connect(dualShortDelay);
+      dualShortDelay.connect(dualShortFb); dualShortFb.connect(dualShortDelay);
+      dualShortDelay.connect(dualShortWet);
+
+      var preFxBus = ctx.createGain();
+      dryBusGain.connect(preFxBus);
+      dd3WetReturnGain.connect(preFxBus);
+      ppWetGain.connect(preFxBus);
+      dualShortWet.connect(preFxBus);
+      holdLoopGain.connect(preFxBus);
+
+      connectFxChain(preFxBus, masterLimiter);
+
+      masterLimiter.connect(outputAnalyser);
+      outputAnalyser.connect(monitorOutputGain);
+      monitorOutputGain.connect(ctx.destination);
+      masterLimiter.connect(recProcessor);
+      var sink2 = ctx.createGain(); sink2.gain.value = 0; sink2.connect(ctx.destination);
+      recProcessor.connect(sink2);
+
+      inBuf = new Uint8Array(inputAnalyser.fftSize);
+      outBuf = new Uint8Array(outputAnalyser.fftSize);
+      freqBuf = new Uint8Array(outputAnalyser.frequencyBinCount);
+
+      syncAudio();
+      applyFx();
+      applyGains();
+    }
+
+    function buildFxNodes() {
+      var ctx = audioCtx;
+      var tapeDelay = ctx.createDelay(1.0); tapeDelay.delayTime.value = 0.31;
+      var tapeFilter = ctx.createBiquadFilter(); tapeFilter.type = 'lowpass'; tapeFilter.frequency.value = 1800;
+      var tapeFb = ctx.createGain(); tapeFb.gain.value = 0.38;
+      var tapeWet = ctx.createGain(); tapeWet.gain.value = 0;
+      tapeDelay.connect(tapeFilter); tapeFilter.connect(tapeFb); tapeFb.connect(tapeDelay); tapeFilter.connect(tapeWet);
+
+      var convolver = ctx.createConvolver(); convolver.buffer = createImpulse(ctx, reverbDuration(), 2.4);
+      var revWet = ctx.createGain(); revWet.gain.value = 0; convolver.connect(revWet);
+
+      var chorusDelay = ctx.createDelay(0.1); chorusDelay.delayTime.value = 0.022;
+      var chorusLfo = ctx.createOscillator(); chorusLfo.frequency.value = 1.4;
+      var chorusDepth = ctx.createGain(); chorusDepth.gain.value = 0.004;
+      chorusLfo.connect(chorusDepth); chorusDepth.connect(chorusDelay.delayTime); chorusLfo.start();
+      var chorusWet = ctx.createGain(); chorusWet.gain.value = 0; chorusDelay.connect(chorusWet);
+
+      var flangerDelay = ctx.createDelay(0.05); flangerDelay.delayTime.value = 0.005;
+      var flangerLfo = ctx.createOscillator(); flangerLfo.frequency.value = 0.35;
+      var flangerDepth = ctx.createGain(); flangerDepth.gain.value = 0.003;
+      flangerLfo.connect(flangerDepth); flangerDepth.connect(flangerDelay.delayTime); flangerLfo.start();
+      var flangerWet = ctx.createGain(); flangerWet.gain.value = 0; flangerDelay.connect(flangerWet);
+
+      var ap1 = ctx.createBiquadFilter(); ap1.type = 'allpass'; ap1.frequency.value = 900;
+      var ap2 = ctx.createBiquadFilter(); ap2.type = 'allpass'; ap2.frequency.value = 1800;
+      var phaserLfo = ctx.createOscillator(); phaserLfo.frequency.value = 0.7;
+      var phaserDepth = ctx.createGain(); phaserDepth.gain.value = 650;
+      phaserLfo.connect(phaserDepth); phaserDepth.connect(ap1.frequency); phaserDepth.connect(ap2.frequency); phaserLfo.start();
+      ap1.connect(ap2);
+      var phaserWet = ctx.createGain(); phaserWet.gain.value = 0; ap2.connect(phaserWet);
+
+      var eqLow = ctx.createBiquadFilter(); eqLow.type = 'lowshelf'; eqLow.frequency.value = 180;
+      var eqHigh = ctx.createBiquadFilter(); eqHigh.type = 'highshelf'; eqHigh.frequency.value = 3500;
+      eqLow.connect(eqHigh);
+
+      var comp = ctx.createDynamicsCompressor(); comp.threshold.value = -24; comp.ratio.value = 1;
+      var distShaper = ctx.createWaveShaper(); distShaper.curve = makeSoftClipCurve(0);
+
+      var pitchDelay = ctx.createDelay(0.1); pitchDelay.delayTime.value = 0.014;
+      var pitchLfo = ctx.createOscillator(); pitchLfo.frequency.value = 5.5;
+      var pitchDepth = ctx.createGain(); pitchDepth.gain.value = 0.002;
+      pitchLfo.connect(pitchDepth); pitchDepth.connect(pitchDelay.delayTime); pitchLfo.start();
+      var pitchWet = ctx.createGain(); pitchWet.gain.value = 0; pitchDelay.connect(pitchWet);
+
+      fxNodes = {
+        tapeDelay: tapeDelay, tapeWet: tapeWet, convolver: convolver, revWet: revWet,
+        chorusDelay: chorusDelay, chorusWet: chorusWet, chorusDepth: chorusDepth,
+        flangerDelay: flangerDelay, flangerWet: flangerWet,
+        ap1: ap1, phaserWet: phaserWet, phaserLfo: phaserLfo,
+        eqLow: eqLow, eqHigh: eqHigh, comp: comp, distShaper: distShaper,
+        pitchDelay: pitchDelay, pitchWet: pitchWet
+      };
+    }
+
+    function connectFxChain(src, dest) {
+      src.connect(fxNodes.eqLow);
+      fxNodes.eqHigh.connect(fxNodes.distShaper);
+      fxNodes.distShaper.connect(fxNodes.comp);
+      var post = fxNodes.comp;
+      post.connect(dest);
+      post.connect(fxNodes.tapeDelay);   fxNodes.tapeWet.connect(dest);
+      post.connect(fxNodes.convolver);   fxNodes.revWet.connect(dest);
+      post.connect(fxNodes.chorusDelay); fxNodes.chorusWet.connect(dest);
+      post.connect(fxNodes.flangerDelay);fxNodes.flangerWet.connect(dest);
+      post.connect(fxNodes.ap1);         fxNodes.phaserWet.connect(dest);
+      post.connect(fxNodes.pitchDelay);  fxNodes.pitchWet.connect(dest);
+    }
+
+    function getDelayMs() {
+      var mode = MODES[state.knobs.modeIndex];
+      return Math.round((mode.minMs + state.knobs.time * (mode.maxMs - mode.minMs)) * 10) / 10;
+    }
+    function wetScale() {
+      var f = fx('dd3sync');
+      return f.enabled ? (0.5 + f.value * 0.77) : 0;
+    }
+
+    function syncAudio() {
+      var ms = getDelayMs(), mode = MODES[state.knobs.modeIndex];
+      state.bpm = Math.round(60000 / Math.max(20, ms));
+
+      var setT = function (id, t) { var e = $(id); if (e) e.textContent = t; };
+      setT('badge_level', Math.round(state.knobs.level * 100) + '%');
+      setT('badge_feedback', Math.round(state.knobs.feedback * 100) + '%');
+      setT('badge_time', Math.round(ms) + 'ms');
+      setT('badge_mode', mode.name);
+      setT('telemetryDelayReadout', ms + ' ms • ' + mode.name);
+      setT('hwBpmBadge', state.bpm);
+      setT('fxCardBpmDisplay', state.bpm + ' BPM | ' + Math.round(ms) + ' ms');
+
+      document.querySelectorAll('.mode-pill').forEach(function (btn, idx) {
+        btn.className = idx === state.knobs.modeIndex
+          ? 'mode-pill py-1.5 rounded bg-sky-600 text-[10px] font-bold text-white border border-sky-400'
+          : 'mode-pill py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] font-bold ' + (idx === 3 ? 'text-amber-300' : 'text-slate-300') + ' border border-slate-700';
+      });
+
+      if (!audioCtx || !dd3DelayNode) return;
+      var t = audioCtx.currentTime, tc = 0.03, sec = ms / 1000;
+      dd3DelayNode.delayTime.setTargetAtTime(sec, t, tc);
+      ppLeftDelay.delayTime.setTargetAtTime(sec, t, tc);
+      ppRightDelay.delayTime.setTargetAtTime(sec, t, tc);
+      dualShortDelay.delayTime.setTargetAtTime(clamp(sec * 0.28, 0.04, 0.5), t, tc);
+
+      var isOn = state.echoOn;
+      var fb = mode.id === 'HOLD' ? 0.985 : state.knobs.feedback * 0.9;
+      var lvl = state.knobs.level * wetScale();
+      dd3FeedbackGain.gain.setTargetAtTime(isOn ? fb : 0, t, 0.02);
+      ppFeedback.gain.setTargetAtTime(isOn ? fb : 0, t, 0.02);
+      dd3WetSendGain.gain.setTargetAtTime(isOn ? 1 : 0, t, 0.015);
+      dd3WetReturnGain.gain.setTargetAtTime(isOn && !state.pingPongOn ? lvl : 0, t, 0.02);
+      ppWetGain.gain.setTargetAtTime(isOn && state.pingPongOn ? lvl : 0, t, 0.02);
+      dualShortWet.gain.setTargetAtTime(isOn && state.dualDelayOn ? lvl * 0.7 : 0, t, 0.02);
+    }
+
+    function applyGains() {
+      if (!audioCtx) return;
+      var t = audioCtx.currentTime;
+      inputPreampGain.gain.setTargetAtTime(state.micGain * Math.pow(10, state.micBoostDb / 20), t, 0.02);
+      monitorOutputGain.gain.setTargetAtTime(state.monitorGain * Math.pow(10, state.outBoostDb / 20), t, 0.02);
+      dryBusGain.gain.setTargetAtTime(state.dryGain, t, 0.02);
+      masterLimiter.threshold.setTargetAtTime(state.feedbackGuard ? -6 : -1, t, 0.02);
+    }
+
+    function applyFx() {
+      if (!audioCtx || !fxNodes.tapeWet) return;
+      var t = audioCtx.currentTime, tc = 0.03;
+      var g = function (id) { return fx(id); };
+      fxNodes.tapeWet.gain.setTargetAtTime(g('tapeEcho').enabled ? g('tapeEcho').value * 0.8 : 0, t, tc);
+      fxNodes.revWet.gain.setTargetAtTime(g('reverb').enabled ? g('reverb').value * 1.0 : 0, t, tc);
+      fxNodes.chorusWet.gain.setTargetAtTime(g('chorus').enabled ? g('chorus').value * 0.7 : 0, t, tc);
+      fxNodes.chorusDepth.gain.setTargetAtTime(0.002 + g('chorus').value * 0.006, t, tc);
+      fxNodes.flangerWet.gain.setTargetAtTime(g('flanger').enabled ? g('flanger').value * 0.6 : 0, t, tc);
+      fxNodes.phaserWet.gain.setTargetAtTime(g('phaser').enabled ? g('phaser').value * 0.7 : 0, t, tc);
+      fxNodes.phaserLfo.frequency.setTargetAtTime(0.2 + g('phaser').value * 2, t, tc);
+      var eqOn = g('eq').enabled, eqv = g('eq').value;
+      fxNodes.eqLow.gain.setTargetAtTime(eqOn ? (eqv - 0.5) * 10 : 0, t, tc);
+      fxNodes.eqHigh.gain.setTargetAtTime(eqOn ? (eqv - 0.5) * 12 : 0, t, tc);
+      var cOn = g('compressor').enabled, cv = g('compressor').value;
+      fxNodes.comp.ratio.setTargetAtTime(cOn ? 1 + cv * 11 : 1, t, tc);
+      fxNodes.comp.threshold.setTargetAtTim
