@@ -2388,5 +2388,317 @@ document.addEventListener('DOMContentLoaded', function () {
   syncAllDspParams();
 });
 </script>
+  <!-- =====================================================================
+     BOSS DD-3 LIVE STUDIO – ADVANCED FUNCTIONALITY & PERSISTENCE ADD-ON
+     Paste directly before </body> in your existing index.html
+     ===================================================================== -->
+<style>
+  .studio-telemetry-bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .tele-badge {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 6px;
+    border: 1px solid #334155;
+    background: #1e293b;
+    color: #94a3b8;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tele-badge.mic-on {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: #10b981;
+    color: #34d399;
+  }
+  .tele-badge.rec-on {
+    background: rgba(244, 63, 94, 0.2);
+    border-color: #f43f5e;
+    color: #fb7185;
+  }
+  .tele-badge.hp-on {
+    background: rgba(56, 189, 248, 0.16);
+    border-color: #0284c7;
+    color: #38bdf8;
+  }
+</style>
+
+<script>
+(function () {
+  'use strict';
+
+  var STORAGE_KEY = 'BOSS_DD3_DEVICE_SETTINGS_V2';
+
+  // 1. Add Independent Status Badges (MIC, REC, HEADPHONE) to Top Bar
+  function injectTelemetryBadges() {
+    var quickBar = document.querySelector('.quick-bar');
+    if (!quickBar || document.getElementById('teleBar')) return;
+
+    var bar = document.createElement('div');
+    bar.id = 'teleBar';
+    bar.className = 'studio-telemetry-bar';
+    bar.innerHTML =
+      '<span id="badgeMicState" class="tele-badge">🎙️ MIC: OFF</span>' +
+      '<span id="badgeRecState" class="tele-badge">⏺️ REC: IDLE</span>' +
+      '<span id="badgeHpState" class="tele-badge">🎧 AUDIO: SPEAKER</span>';
+    quickBar.parentNode.insertBefore(bar, quickBar.nextSibling);
+  }
+
+  // 2. Save All Controls & Preferences to Device-Specific LocalStorage
+  function saveStudioSettings() {
+    try {
+      var data = {
+        elevel: document.getElementById('val-elevel') ? document.getElementById('val-elevel').textContent : '65%',
+        fback: document.getElementById('val-fback') ? document.getElementById('val-fback').textContent : '45%',
+        dtime: document.getElementById('dtimeBadge') ? document.getElementById('dtimeBadge').textContent : '470ms',
+        mode: document.getElementById('modeBadge') ? document.getElementById('modeBadge').textContent : 'L (800)',
+        echoOn: document.getElementById('checkLed') ? document.getElementById('checkLed').classList.contains('on') : false,
+        pingPong: document.getElementById('pedalBtnPingPong') ? document.getElementById('pedalBtnPingPong').classList.contains('active') : false,
+        holdLoop: document.getElementById('pedalBtnHold') ? document.getElementById('pedalBtnHold').classList.contains('active') : false,
+        dualDelay: document.getElementById('btnDualDelay') ? document.getElementById('btnDualDelay').classList.contains('active') : false,
+        knobsLocked: document.getElementById('pedalBtnLock') ? document.getElementById('pedalBtnLock').classList.contains('active') : false,
+        tapText: document.getElementById('pedalBtnTap') ? document.getElementById('pedalBtnTap').textContent : 'TAP 120',
+        themeLight: document.body.classList.contains('theme-light'),
+        chassis: ['cream', 'emerald', 'midnight', 'ivory'].find(function (c) {
+          return document.body.classList.contains('chassis-' + c);
+        }) || 'silver',
+        sliders: {},
+        toggles: {},
+        micDeviceId: document.getElementById('selectMicDevice') ? document.getElementById('selectMicDevice').value : '',
+        spkDeviceId: document.getElementById('selectSpeakerDevice') ? document.getElementById('selectSpeakerDevice').value : ''
+      };
+
+      document.querySelectorAll('input[type="range"]').forEach(function (sl) {
+        if (sl.id) data.sliders[sl.id] = sl.value;
+      });
+      document.querySelectorAll('.toggle-pill').forEach(function (tg) {
+        if (tg.id) data.toggles[tg.id] = tg.classList.contains('on');
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    } catch (e) {}
+  }
+
+  // 3. Restore Saved Settings on Page Load / Phone Restart (Never auto-starting Mic)
+  function restoreStudioSettings() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      var data = JSON.parse(raw);
+
+      // Restore Shade & Chassis Theme
+      if (data.themeLight && document.getElementById('btnShadeLight')) {
+        document.getElementById('btnShadeLight').click();
+      }
+      if (data.chassis) {
+        var card = document.querySelector('.theme-card[data-chassis="' + data.chassis + '"]');
+        if (card) card.click();
+      }
+
+      // Restore Sliders
+      if (data.sliders) {
+        Object.keys(data.sliders).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) {
+            el.value = data.sliders[id];
+            el.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+        });
+      }
+
+      // Restore Effect Toggles
+      if (data.toggles) {
+        Object.keys(data.toggles).forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el && el.classList.contains('on') !== !!data.toggles[id]) {
+            el.click();
+          }
+        });
+      }
+
+      // Restore Pedal Quick Switches
+      if (data.pingPong && document.getElementById('pedalBtnPingPong') && !document.getElementById('pedalBtnPingPong').classList.contains('active')) {
+        document.getElementById('pedalBtnPingPong').click();
+      }
+      if (data.dualDelay && document.getElementById('btnDualDelay')) {
+        document.getElementById('btnDualDelay').click();
+      }
+      if (data.holdLoop && document.getElementById('pedalBtnHold') && !document.getElementById('pedalBtnHold').classList.contains('active')) {
+        document.getElementById('pedalBtnHold').click();
+      }
+      if (data.tapText && document.getElementById('pedalBtnTap')) {
+        document.getElementById('pedalBtnTap').textContent = data.tapText;
+      }
+
+      // Restore Knob Visuals & Readouts
+      if (data.elevel && document.getElementById('val-elevel')) {
+        var eNum = parseFloat(data.elevel) / 100;
+        document.getElementById('val-elevel').textContent = data.elevel;
+        if (document.getElementById('cap-elevel')) {
+          document.getElementById('cap-elevel').style.transform = 'rotate(' + (-135 + eNum * 270) + 'deg)';
+        }
+      }
+      if (data.fback && document.getElementById('val-fback')) {
+        var fNum = parseFloat(data.fback) / 100;
+        document.getElementById('val-fback').textContent = data.fback;
+        if (document.getElementById('cap-fback')) {
+          document.getElementById('cap-fback').style.transform = 'rotate(' + (-135 + fNum * 270) + 'deg)';
+        }
+      }
+      if (data.dtime && document.getElementById('dtimeBadge')) {
+        document.getElementById('dtimeBadge').textContent = data.dtime;
+      }
+      if (data.mode && document.getElementById('modeBadge')) {
+        document.getElementById('modeBadge').textContent = data.mode;
+      }
+
+      // Restore Echo ON/OFF state cleanly without turning on Mic
+      var led = document.getElementById('checkLed');
+      if (data.echoOn && led && !led.classList.contains('on') && document.getElementById('bossFootswitch')) {
+        document.getElementById('bossFootswitch').click();
+      }
+
+      if (data.knobsLocked && document.getElementById('pedalBtnLock') && !document.getElementById('pedalBtnLock').classList.contains('active')) {
+        document.getElementById('pedalBtnLock').click();
+      }
+    } catch (e) {}
+  }
+
+  // 4. Headphone / Bluetooth Detection & Output Routing
+  async function updateHeadphoneStatus() {
+    var hpBadge = document.getElementById('badgeHpState');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    try {
+      var devices = await navigator.mediaDevices.enumerateDevices();
+      var outputs = devices.filter(function (d) { return d.kind === 'audiooutput'; });
+      var hasHeadphone = outputs.some(function (d) {
+        var lbl = (d.label || '').toLowerCase();
+        return lbl.includes('headphone') || lbl.includes('headset') || lbl.includes('bluetooth') || lbl.includes('earphone') || lbl.includes('wired') || lbl.includes('airpods') || lbl.includes('buds');
+      });
+
+      if (hpBadge) {
+        if (hasHeadphone) {
+          hpBadge.textContent = '🎧 HEADPHONE / BT READY';
+          hpBadge.classList.add('hp-on');
+        } else {
+          hpBadge.textContent = '🔊 SPEAKER OUTPUT';
+          hpBadge.classList.remove('hp-on');
+        }
+      }
+
+      // Apply selected speaker/headphone sinkId if supported by browser
+      var spkSel = document.getElementById('selectSpeakerDevice');
+      var filePlayer = document.getElementById('fileAudioPlayer');
+      if (spkSel && spkSel.value && filePlayer && typeof filePlayer.setSinkId === 'function') {
+        filePlayer.setSinkId(spkSel.value).catch(function () {});
+      }
+    } catch (e) {}
+  }
+
+  // 5. Enforce Independent Mic & Recording States + Sync Telemetry Badges
+  function syncIndependentBadges() {
+    var micBtn = document.getElementById('btnEnableMic');
+    var recBtn = document.getElementById('btnQuickRec');
+    var micBadge = document.getElementById('badgeMicState');
+    var recBadge = document.getElementById('badgeRecState');
+
+    var isMicOn = micBtn && micBtn.classList.contains('active');
+    var isRecOn = recBtn && recBtn.classList.contains('recording');
+
+    if (micBadge) {
+      micBadge.textContent = isMicOn ? '🎙️ MIC: LIVE ON' : '🎙️ MIC: OFF';
+      micBadge.classList.toggle('mic-on', !!isMicOn);
+    }
+    if (recBadge) {
+      recBadge.textContent = isRecOn ? '⏺️ REC: RECORDING' : '⏺️ REC: IDLE';
+      recBadge.classList.toggle('rec-on', !!isRecOn);
+    }
+  }
+
+  // Prevent REC button from auto-starting Mic if Mic is OFF
+  function decoupleRecFromMic() {
+    var originalGetUserMedia = navigator.mediaDevices && navigator.mediaDevices.getUserMedia
+      ? navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
+      : null;
+
+    var userExplicitlyClickedMic = false;
+    ['btnEnableMic', 'liveStartMicBtn'].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) {
+        el.addEventListener('pointerdown', function () {
+          userExplicitlyClickedMic = true;
+          setTimeout(function () { userExplicitlyClickedMic = false; }, 1500);
+        }, true);
+      }
+    });
+
+    if (originalGetUserMedia) {
+      navigator.mediaDevices.getUserMedia = function (constraints) {
+        if (!userExplicitlyClickedMic) {
+          // Blocked automatic mic activation triggered by REC button
+          return Promise.reject(new Error('Mic stays OFF until you tap Enable Live Mic. Recording from active audio bus only.'));
+        }
+        return originalGetUserMedia(constraints);
+      };
+    }
+
+    // Show clean notice if REC is clicked while both Mic and File player are inactive
+    ['btnQuickRec', 'pedalBtnRec', 'recStartBtn'].forEach(function (id) {
+      var btn = document.getElementById(id);
+      if (btn) {
+        btn.addEventListener('click', function () {
+          setTimeout(function () {
+            var isMicOn = document.getElementById('btnEnableMic') && document.getElementById('btnEnableMic').classList.contains('active');
+            var filePlayer = document.getElementById('fileAudioPlayer');
+            var isFilePlaying = filePlayer && !filePlayer.paused;
+            if (!isMicOn && !isFilePlaying) {
+              var recBadge = document.getElementById('badgeRecState');
+              if (recBadge) recBadge.textContent = '⏺️ REC: STUDIO BUS (MIC OFF)';
+            }
+            syncIndependentBadges();
+          }, 120);
+        });
+      }
+    });
+  }
+
+  window.addEventListener('load', function () {
+    injectTelemetryBadges();
+    decoupleRecFromMic();
+    restoreStudioSettings();
+    updateHeadphoneStatus();
+    syncIndependentBadges();
+
+    // Auto-save whenever any control, knob, slider, or button is used
+    document.addEventListener('pointerup', function () {
+      setTimeout(function () {
+        saveStudioSettings();
+        syncIndependentBadges();
+      }, 80);
+    });
+    document.addEventListener('change', function () {
+      saveStudioSettings();
+      updateHeadphoneStatus();
+    });
+
+    // Listen for Wired / Bluetooth Headphone plug & unplug events
+    if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) {
+      navigator.mediaDevices.addEventListener('devicechange', function () {
+        updateHeadphoneStatus();
+        var refreshBtn = document.getElementById('btnRefreshDevices');
+        if (refreshBtn) refreshBtn.click();
+      });
+    }
+
+    setInterval(syncIndependentBadges, 500);
+  });
+})();
+</script>
 </body>
 </html>
