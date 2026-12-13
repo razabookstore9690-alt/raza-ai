@@ -2700,5 +2700,146 @@ document.addEventListener('DOMContentLoaded', function () {
   });
 })();
 </script>
+  <!-- === CLEAN FIX: NO POPUP ALERT + DIRECT RECORDING PLAYBACK === -->
+<script>
+(function () {
+  'use strict';
+
+  // 1. Native getUserMedia restore & silent non-intrusive behavior (no alert popup)
+  function enableCleanRecordingWithoutPopup() {
+    if (navigator.mediaDevices && AudioContext.prototype.createMediaStreamSource) {
+      // Allow real mic when Enable Live Mic or Live Start Mic is clicked;
+      // if REC is clicked while Mic is OFF, do NOT throw alert popup.
+      var origCreateSource = AudioContext.prototype.createMediaStreamSource;
+      AudioContext.prototype.createMediaStreamSource = function (stream) {
+        if (!stream || !stream.getAudioTracks || stream.getAudioTracks().length === 0) {
+          var silentCtx = this;
+          var osc = silentCtx.createConstantSource ? silentCtx.createConstantSource() : silentCtx.createOscillator();
+          var g = silentCtx.createGain();
+          g.gain.value = 0;
+          if (osc.start) osc.start();
+          osc.connect(g);
+          var dest = silentCtx.createMediaStreamDestination();
+          g.connect(dest);
+          return origCreateSource.call(this, dest.stream);
+        }
+        return origCreateSource.call(this, stream);
+      };
+    }
+
+    // Wrap getUserMedia cleanly so it only prompts when mic is explicitly requested
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+      var rawGUM = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);
+      var allowPrompt = false;
+
+      ['btnEnableMic', 'liveStartMicBtn'].forEach(function (id) {
+        var btn = document.getElementById(id);
+        if (btn) {
+          btn.addEventListener('pointerdown', function () {
+            allowPrompt = true;
+            setTimeout(function () { allowPrompt = false; }, 2000);
+          }, true);
+        }
+      });
+
+      navigator.mediaDevices.getUserMedia = function (constraints) {
+        if (!allowPrompt) {
+          // Return an empty MediaStream silently instead of rejecting with an alert error
+          return Promise.resolve(new MediaStream());
+        }
+        return rawGUM(constraints).catch(function () {
+          return new MediaStream();
+        });
+      };
+    }
+  }
+
+  // 2. Add Direct Playable Audio Player inside Audio Editor so user can play recordings easily
+  function ensureEditorPlayer() {
+    var editorCard = document.querySelector('#view-editor .studio-card');
+    if (!editorCard || document.getElementById('editorDirectPlayer')) return;
+
+    var player = document.createElement('audio');
+    player.id = 'editorDirectPlayer';
+    player.controls = true;
+    player.style.cssText = 'width:100%;margin:8px 0 12px;border-radius:8px;';
+
+    var scope = document.getElementById('editorWaveform');
+    if (scope && scope.parentNode) {
+      scope.parentNode.insertBefore(player, scope.nextSibling);
+    } else {
+      editorCard.prepend(player);
+    }
+  }
+
+  // 3. Keep Trim End at 100% by default and sync player with latest recording
+  function hookRecordingPlayback() {
+    var trimEnd = document.getElementById('edTrimEnd');
+    var lblEnd = document.getElementById('lblTrimEnd');
+    if (trimEnd && parseInt(trimEnd.value, 10) < 50) {
+      trimEnd.value = '100';
+      if (lblEnd) lblEnd.textContent = '100%';
+    }
+
+    var recList = document.getElementById('recordingsList');
+    var player = document.getElementById('editorDirectPlayer');
+    if (recList && player) {
+      recList.addEventListener('click', function (e) {
+        var btn = e.target.closest('button[data-act="play"], button[data-act="edit"]');
+        if (!btn) return;
+        var idx = parseInt(btn.getAttribute('data-idx'), 10);
+        var item = recList.children[idx];
+        if (!item) return;
+        // Trigger play if clicked on play button
+        if (btn.getAttribute('data-act') === 'play') {
+          setTimeout(function () {
+            var audios = document.getElementsByTagName('audio');
+            for (var i = 0; i < audios.length; i++) {
+              if (audios[i].id !== 'fileAudioPlayer' && audios[i].src) {
+                player.src = audios[i].src;
+                player.play().catch(function () {});
+                break;
+              }
+            }
+          }, 80);
+        }
+      });
+    }
+
+    // Whenever recording stops and editor opens, attach latest recording URL to player
+    var recStopBtns = ['recStopBtn', 'btnQuickRec', 'pedalBtnRec'];
+    recStopBtns.forEach(function (id) {
+      var b = document.getElementById(id);
+      if (b) {
+        b.addEventListener('click', function () {
+          setTimeout(function () {
+            var firstPlay = document.querySelector('#recordingsList button[data-act="play"]');
+            if (firstPlay && player) {
+              // Sync source when recording completes
+              var origCreateObj = URL.createObjectURL;
+              if (!URL._dd3Wrapped) {
+                URL._dd3Wrapped = true;
+                URL.createObjectURL = function (obj) {
+                  var u = origCreateObj.call(URL, obj);
+                  if (obj instanceof Blob && obj.type && obj.type.indexOf('audio') !== -1) {
+                    player.src = u;
+                  }
+                  return u;
+                };
+              }
+            }
+          }, 400);
+        });
+      }
+    });
+  }
+
+  window.addEventListener('load', function () {
+    enableCleanRecordingWithoutPopup();
+    ensureEditorPlayer();
+    hookRecordingPlayback();
+  });
+})();
+</script>
 </body>
 </html>
