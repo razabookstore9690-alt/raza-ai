@@ -644,7 +644,7 @@
     line-height: 1;
   }
   .dd3-title {
-    font-size: 27px;
+    font-size: 27px; 
     font-weight: 800;
     letter-spacing: -0.5px;
   }
@@ -2021,6 +2021,20 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     routeFilePlayerToPedal();
   });
+      <div id="fileProcessedActionsBar" class="fx-item" style="display:none;margin-top:10px;">
+        <div class="fx-head">
+          <span class="fx-title" id="fileProcessedTitle">Processed Echo Track</span>
+          <span id="fileProcessedStatus" class="rec-meta">Ready</span>
+        </div>
+        <div class="btn-grid">
+          <button id="procPlayBtn" class="action-btn" type="button">▶ PLAY</button>
+          <button id="procPauseBtn" class="action-btn" type="button">⏸ PAUSE</button>
+          <button id="procDownloadPhoneBtn" class="action-btn success" type="button">⬇ DOWNLOAD TO PHONE</button>
+          <button id="procShareWaBtn" class="action-btn primary" type="button">💬 SHARE ON WHATSAPP</button>
+          <button id="procRenameBtn" class="action-btn" type="button">✏️ RENAME</button>
+          <button id="procDeleteBtn" class="action-btn danger" type="button">🗑 DELETE</button>
+        </div>
+      </div>
 
   function routeFilePlayerToPedal() {
     ensureAudioEngine();
@@ -2879,6 +2893,255 @@ document.addEventListener('DOMContentLoaded', function () {
   // Expose sanitized name helper globally if needed
   window.sanitizeStrictFileName = sanitizeStrictFileName;
   window.validateUploadedAudioFile = validateUploadedAudioFile;
+  /* =========================================================
+     19. DIRECT PHONE DOWNLOAD & WHATSAPP FILE SHARING ENGINE
+     ========================================================= */
+  var latestProcessedFileItem = null;
+  var procAudioPlayer = new Audio();
+
+  function supportsBrowserMp3Encoding() {
+    return typeof window.lamejs !== 'undefined';
+  }
+
+  function sanitizeFileName(rawName) {
+    var clean = (rawName || 'DD3_Recording').replace(/[\\/:*?"<>|]+/g, '_').trim();
+    return clean || 'DD3_Recording';
+  }
+
+  async function ensureBlobForRecord(rec) {
+    if (rec && rec.blob instanceof Blob) return rec.blob;
+    if (rec && rec.buffer) return bufferToWavBlob(rec.buffer);
+    if (rec && rec.url) {
+      var resp = await fetch(rec.url);
+      if (!resp.ok) throw new Error('Network error while fetching audio file.');
+      return await resp.blob();
+    }
+    throw new Error('Audio data unavailable.');
+  }
+
+  async function downloadRecordingToPhone(rec, statusTargetEl) {
+    if (!rec) {
+      alert('No recording available to download.');
+      return;
+    }
+    var defaultBase = sanitizeFileName(rec.name);
+    var chosenName = prompt('Enter file name before downloading:', defaultBase);
+    if (chosenName === null) {
+      if (statusTargetEl) statusTargetEl.textContent = 'Download cancelled.';
+      return;
+    }
+    var finalBase = sanitizeFileName(chosenName);
+
+    var chosenFormat = 'wav';
+    if (supportsBrowserMp3Encoding()) {
+      var fmtInput = (prompt('Choose format: type "mp3" or "wav"', 'wav') || 'wav').toLowerCase().trim();
+      if (fmtInput === 'mp3') chosenFormat = 'mp3';
+    }
+
+    if (statusTargetEl) statusTargetEl.textContent = 'Preparing ' + finalBase + '.' + chosenFormat + '...';
+
+    try {
+      var blobToSave = await ensureBlobForRecord(rec);
+      var ext = 'wav';
+      var mime = 'audio/wav';
+
+      if (chosenFormat === 'mp3' && supportsBrowserMp3Encoding()) {
+        ext = 'mp3';
+        mime = 'audio/mpeg';
+      } else if (chosenFormat === 'mp3') {
+        alert('MP3 encoder is not loaded in this browser; saving in high-quality WAV format instead.');
+      }
+
+      var fileName = finalBase + '.' + ext;
+      var objectUrl = URL.createObjectURL(blobToSave);
+      var link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = fileName;
+      link.rel = 'noopener';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      setTimeout(function () {
+        URL.revokeObjectURL(objectUrl);
+      }, 15000);
+
+      var okMsg = 'Download Complete: ' + fileName + ' (' + formatBytes(blobToSave.size) + ') saved to your phone Downloads folder.';
+      if (statusTargetEl) statusTargetEl.textContent = okMsg;
+      alert(okMsg);
+    } catch (err) {
+      var failMsg = 'Download Failed: ' + (err && err.message ? err.message : 'Unable to save file.');
+      if (statusTargetEl) statusTargetEl.textContent = failMsg;
+      alert(failMsg);
+    }
+  }
+
+  async function shareRecordingOnWhatsApp(rec, statusTargetEl) {
+    if (!rec) {
+      alert('No recording available to share on WhatsApp.');
+      return;
+    }
+    try {
+      if (statusTargetEl) statusTargetEl.textContent = 'Preparing audio file for WhatsApp...';
+      var audioBlob = await ensureBlobForRecord(rec);
+      var safeName = sanitizeFileName(rec.name) + '.wav';
+      var audioFile = new File([audioBlob], safeName, { type: 'audio/wav' });
+
+      // 1. Direct file attachment via Web Share API (opens Android share sheet with WhatsApp / WhatsApp Business)
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [audioFile] }))) {
+        await navigator.share({
+          title: rec.name,
+          text: 'BOSS DD-3 Studio Recording: ' + rec.name,
+          files: [audioFile]
+        });
+        if (statusTargetEl) statusTargetEl.textContent = 'Share sheet opened for ' + safeName;
+        return;
+      }
+
+      // 2. Reliable fallback if direct file sharing is unsupported: download file first, then open share sheet / WhatsApp
+      var dlUrl = URL.createObjectURL(audioBlob);
+      var a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = safeName;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+
+      alert('Direct file attachment is not supported in this browser. "' + safeName + '" has been downloaded to your phone—select WhatsApp next to attach it.');
+      if (navigator.share) {
+        await navigator.share({
+          title: rec.name,
+          text: 'Sharing audio recording: ' + safeName
+        }).catch(function () {});
+      } else {
+        window.open('https://api.whatsapp.com/send?text=' + encodeURIComponent('Audio Recording: ' + safeName), '_blank', 'noopener');
+      }
+      if (statusTargetEl) statusTargetEl.textContent = 'Downloaded ' + safeName + ' for WhatsApp sharing.';
+    } catch (err) {
+      if (err && err.name === 'AbortError') {
+        if (statusTargetEl) statusTargetEl.textContent = 'WhatsApp share cancelled.';
+        return;
+      }
+      var errMsg = 'WhatsApp Share Error: ' + (err && err.message ? err.message : 'Could not share file.');
+      if (statusTargetEl) statusTargetEl.textContent = errMsg;
+      alert(errMsg);
+    }
+  }
+
+  // Wire Live Studio WhatsApp button
+  on($('liveShareWaBtn'), 'click', function () {
+    var target = latestLiveRec || state.recordings[0];
+    shareRecordingOnWhatsApp(target, $('liveLatestRecMeta'));
+  });
+          <button id="liveShareWaBtn" class="action-btn primary" type="button">💬 SHARE ON WHATSAPP</button>
+
+  // Override / enhance File Echo processed save so all 6 separate controls work cleanly
+  on($('btnSaveProcessedPermanent'), 'click', async function () {
+    var rendered = await renderProcessedFileEchoBuffer();
+    if (!rendered) return;
+    var wavBlob = bufferToWavBlob(rendered);
+    var inp = $('audioFileInput');
+    var base = (inp && inp.files && inp.files[0]) ? inp.files[0].name.replace(/\.[^/.]+$/, '') : 'File_Echo';
+    var savedItem = await saveRecordingPermanently(wavBlob, rendered, base + '_DD3_Echo', 'File Echo');
+    latestProcessedFileItem = savedItem;
+    if ($('fileProcessedActionsBar')) $('fileProcessedActionsBar').style.display = 'block';
+    if ($('fileProcessedTitle')) $('fileProcessedTitle').textContent = savedItem.name;
+    if ($('fileProcessedStatus')) $('fileProcessedStatus').textContent = 'Saved (' + formatBytes(savedItem.sizeBytes) + ')';
+    procAudioPlayer.src = savedItem.url;
+    procAudioPlayer.load();
+    alert('Processed audio saved permanently to My Recordings!');
+  });
+
+  on($('procPlayBtn'), 'click', function () {
+    if (!latestProcessedFileItem) { alert('Save processed audio first.'); return; }
+    procAudioPlayer.src = latestProcessedFileItem.url;
+    procAudioPlayer.play().catch(function () {});
+    if ($('fileProcessedStatus')) $('fileProcessedStatus').textContent = 'Playing...';
+  });
+
+  on($('procPauseBtn'), 'click', function () {
+    procAudioPlayer.pause();
+    if ($('fileProcessedStatus')) $('fileProcessedStatus').textContent = 'Paused';
+  });
+
+  on($('procDownloadPhoneBtn'), 'click', function () {
+    downloadRecordingToPhone(latestProcessedFileItem, $('fileProcessedStatus'));
+  });
+
+  on($('procShareWaBtn'), 'click', function () {
+    shareRecordingOnWhatsApp(latestProcessedFileItem, $('fileProcessedStatus'));
+  });
+
+  on($('procRenameBtn'), 'click', async function () {
+    if (!latestProcessedFileItem) return;
+    await renameRecordingItem(latestProcessedFileItem);
+    if ($('fileProcessedTitle')) $('fileProcessedTitle').textContent = latestProcessedFileItem.name;
+  });
+
+  on($('procDeleteBtn'), 'click', async function () {
+    if (!latestProcessedFileItem) return;
+    var targetId = latestProcessedFileItem.id;
+    await deleteRecordingItem(latestProcessedFileItem);
+    if (!state.recordings.some(function (r) { return r.id === targetId; })) {
+      latestProcessedFileItem = null;
+      procAudioPlayer.pause();
+      if ($('fileProcessedActionsBar')) $('fileProcessedActionsBar').style.display = 'none';
+    }
+  });
+
+  // Upgrade My Recordings list to include all 6 separate controls (PLAY, PAUSE, DOWNLOAD TO PHONE, SHARE ON WHATSAPP, RENAME, DELETE)
+  renderEnhancedRecordingsList = function () {
+    var box = $('recordingsList');
+    if (!box) return;
+    if (!state.recordings.length) {
+      box.innerHTML = '<p style="color:var(--text-muted);font-size:13px;">No saved recordings yet.</p>';
+      return;
+    }
+    box.innerHTML = '';
+    state.recordings.forEach(function (rec, idx) {
+      var playerId = 'rec_player_' + idx;
+      var statusId = 'rec_status_' + idx;
+      var row = document.createElement('div');
+      row.className = 'rec-item';
+      row.innerHTML =
+        '<div style="width:100%;">' +
+          '<strong>' + rec.name + '</strong> <span style="font-size:11px;color:#38bdf8;">[' + (rec.category || 'Audio') + ']</span>' +
+          '<div class="rec-meta" id="' + statusId + '">' + (rec.createdAt || '') + ' • ' + (rec.duration ? rec.duration.toFixed(1) + 's' : '') + ' • ' + formatBytes(rec.sizeBytes) + '</div>' +
+          '<audio id="' + playerId + '" controls src="' + rec.url + '" style="width:100%;height:34px;margin-top:6px;"></audio>' +
+        '</div>' +
+        '<div class="btn-grid" style="width:100%;margin-top:8px;">' +
+          '<button class="action-btn" data-act="play" type="button">▶ PLAY</button>' +
+          '<button class="action-btn" data-act="pause" type="button">⏸ PAUSE</button>' +
+          '<button class="action-btn success" data-act="dl" type="button">⬇ DOWNLOAD TO PHONE</button>' +
+          '<button class="action-btn primary" data-act="wa" type="button">💬 SHARE ON WHATSAPP</button>' +
+          '<button class="action-btn" data-act="ren" type="button">✏️ RENAME</button>' +
+          '<button class="action-btn danger" data-act="del" type="button">🗑 DELETE</button>' +
+        '</div>';
+      box.appendChild(row);
+
+      var audEl = row.querySelector('#' + playerId);
+      var stEl = row.querySelector('#' + statusId);
+
+      row.querySelector('[data-act="play"]').onclick = function () {
+        if (audEl) audEl.play().catch(function () {});
+      };
+      row.querySelector('[data-act="pause"]').onclick = function () {
+        if (audEl) audEl.pause();
+      };
+      row.querySelector('[data-act="dl"]').onclick = function () {
+        downloadRecordingToPhone(rec, stEl);
+      };
+      row.querySelector('[data-act="wa"]').onclick = function () {
+        shareRecordingOnWhatsApp(rec, stEl);
+      };
+      row.querySelector('[data-act="ren"]').onclick = function () {
+        renameRecordingItem(rec);
+      };
+      row.querySelector('[data-act="del"]').onclick = function () {
+        deleteRecordingItem(rec);
+      };
+    });
+  };
 
   applySavedStateToUI();
 });
